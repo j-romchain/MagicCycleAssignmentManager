@@ -3,11 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <script>
-      window.onerror = function (message, source, lineno, colno, error) {
+      function handleError(message, source, lineno, colno, error) {
         clearInterval(loadInterval);
         console.error("Error loading page:", message, "at", source + ":" + lineno + ":" + colno);
         document.body.innerHTML = "<h1>Error loading page</h1><p>" + message + "</p>";
       };
+      window.addEventListener('unhandledrejection', function(event) {
+        handleError(event.reason + "\n" + event.message, event.promise, "unknown", "unknown", "unknown");
+        // console.error('Unhandled rejection (promise: ', event.promise, ', reason: ', event.reason, ').');
+      });
+      window.onerror = (...args)=>{handleError(...args);window.onerror(...args);}
     </script>
   </head>
   <body>
