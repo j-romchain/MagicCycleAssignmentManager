@@ -119,7 +119,7 @@ function importJS(filename) {
  */
 function importFile(filename) {
   console.log("importFile("+filename+")");
-  return HtmlService.createTemplateFromFile(filename).getContent();
+  return HtmlService.createTemplateFromFile(filename).getRawContent();
 }
 function makeAss() {
   console.log("makeAss()");
