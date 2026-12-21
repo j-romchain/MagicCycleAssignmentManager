@@ -1,6 +1,8 @@
 // @ts-check
 /// <reference path="./types.js" />
 console.log("load site.js.html start.");
+// @ts-ignore
+const testing = typeof isFalseGAS !=="undefined";
 // /** @import * as ts from "./types.js" */
 // /** @typedef {import("./types.js")} ts */
 /** @type {Weekday[]} */
@@ -73,7 +75,6 @@ const testData = {
 */
 function runServer(funcName, ...args) {
     console.log("gas server request: " + funcName);
-    /** @ts-ignore */
     if (testing) {
         console.log("testing response to: " + funcName);
         switch(funcName) {

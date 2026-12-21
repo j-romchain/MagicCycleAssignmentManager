@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+set -e
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+if command -v clasp >/dev/null 2>&1; then
+  clasp push
+elif [ -x node_modules/.bin/clasp ]; then
+  node_modules/.bin/clasp push
+else
+  echo "pre-push: clasp is not installed or not on PATH" >&2
+  exit 1
+fi
