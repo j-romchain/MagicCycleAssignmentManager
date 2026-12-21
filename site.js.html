@@ -71,11 +71,12 @@ const testData = {
 * @returns {Promise<any>}
 */
 function runServer(funcName, ...args) {
-    return new Promise((resolve, reject) => {
     /** @ts-ignore */
     if (testing) switch(funcName) {
-        case "fetchInfo": return JSON.stringify(testData);
-        }
+        case "fetchInfo": return new Promise(y=>y(JSON.stringify(testData)));
+        default: throw new Error(funcName + " on server has not been stubed for testing.");
+    }
+    return new Promise((resolve, reject) => {
     /** @ts-ignore */
     google.script.run
         .withSuccessHandler(resolve)
