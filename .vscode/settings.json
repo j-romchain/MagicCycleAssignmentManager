@@ -1,10 +1,11 @@
 {
   "files.exclude": {
-    ".gas-sync": true,
-    "jsconfig.json": true
+    ".gas-sync": true
   },
   "search.exclude": {
-    ".gas-sync": true,
-    "jsconfig.json": true
+    ".gas-sync": true
+  },
+  "files.associations": {
+    "*.js.html": "javascript"
   }
 }

@@ -1,0 +1,3 @@
+console.log("Init data:", INIT_DATA);
+document.getElementById("init-data").textContent =
+  JSON.stringify(INIT_DATA, null, 2);

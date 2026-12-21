@@ -1,19 +1,66 @@
 <!doctype html>
 <html>
   <head>
-    <base target="_top">
+    <script>
+      document.onerror = function (message, source, lineno, colno, error) {
+        clearInterval(loadInterval);
+        console.error("Error loading page:", message, "at", source + ":" + lineno + ":" + colno);
+        document.body.innerHTML = "<h1>Error loading page</h1><p>" + message + "</p>";
+      };
+    </script>
   </head>
   <body>
-    <pre id="init-data"></pre>
-    This is inserted in the html:<!--gjs-initDataJson-gjs-->
+    <h1>Loading, please wait<a id="loadDots">...</a></h1>
+    <br><a id="init-data"></a>
     <script>
-      //this is inserted in the gjs, with a non gjs (!gjs) bit for non gjs situations/tests
-      const INIT_DATA = /*gjs-initDataJson-gjs*//*!gjs*/{"people":[{"name":"Martina Gallagher","email":"jarom.wright@missionary.org"},{"name":"Abby Carson","email":"jaromrightdragon@gmail.com"},{"name":"Vilma Rychlik","email":"jaromrightdragon+test@gmail.com"}],"pdsByWeekday":[{"pickups":[{"name":"Common Market 85","address":"5728 Buckeystown Pike B1, Frederick, MD 21704","notes":"","dayName":"Sunday","dayNum":0},{"name":"Common Market 7th","address":"927 West 7th Street, Frederick, MD 21701 ","notes":"","dayName":"Sunday","dayNum":0},{"name":"Roots Market Olney","address":"16800 Georgia Ave Service Rd, Olney, MD 20832","notes":"","dayName":"Sunday","dayNum":0},{"name":"Farmers Market, Frederick City Market","address":"622 N Market St, Frederick, MD 21701","notes":"","dayName":"Sunday","dayNum":0},{"name":"Maspanadas","address":"601 Dover Rd Ste. 1-5, Rockville, MD 20850","notes":"","dayName":"Sunday","dayNum":0},{"name":"House in the Woods Farm","address":"2225 Park Mills Rd, Adamstown, MD 21710","notes":"","dayName":"Sunday","dayNum":0},{"name":"St. James Thrift Shop","address":"234 S Main St, Mt Airy, MD 21771","notes":"","dayName":"Sunday","dayNum":0},{"name":"Clothing & Household Items - Private donation","address":"(field to enter address)","notes":"","dayName":"Sunday","dayNum":0},{"name":"Food - Private donation","address":"(field to enter address)","notes":"","dayName":"Sunday","dayNum":0}],"deliveries":[{"name":"Families in Need","address":"","notes":"","dayName":"Sunday","dayNum":0},{"name":"Beyond Shelter ","address":"7516 Hayward Rd., Frederick, MD","notes":"","dayName":"Sunday","dayNum":0},{"name":"Frederick Community Fridge","address":"15 W. Church St., Frederick","notes":"","dayName":"Sunday","dayNum":0},{"name":"Judy Center Butterfly Ridge","address":"601 Contender Way, Frederick, MD 21703","notes":"","dayName":"Sunday","dayNum":0},{"name":"Judy Center Hillcrest","address":"1285 Hillcrest Dr, Frederick, MD 21703","notes":"","dayName":"Sunday","dayNum":0},{"name":"Judy Center Waverly","address":"201 Waverley Dr, Frederick, MD 21702","notes":"","dayName":"Sunday","dayNum":0},{"name":"Judy Center Lincoln","address":"200 Madison St, Frederick, MD 21701","notes":"","dayName":"Sunday","dayNum":0},{"name":"Fort Detrick","address":"1727 Nickel Pl, Unit B, Frederick, MD","notes":"","dayName":"Sunday","dayNum":0},{"name":"Shepherdstown Community","address":"6937 Scrabble Road, Shepherdstown, WV 25443","notes":"","dayName":"Sunday","dayNum":0},{"name":"Xceptional Opportunites","address":"23020 Howard Chapel Road","notes":"","dayName":"Sunday","dayNum":0},{"name":"UMC Montgeomery Village","address":"20301 Pleasant Ridge Drive, Gaithersburg, MD 20886","notes":"","dayName":"Sunday","dayNum":0},{"name":"Crossroads Freedom Center","address":"4730 Ijamsville Rd, Ijamsville, MD 21754","notes":"","dayName":"Sunday","dayNum":0},{"name":"Middletown Valley Foodbank (MVFB)","address":"101 W Green St, Middletown, MD 21769 ","notes":"","dayName":"Sunday","dayNum":0}],"dayName":"Sunday","dayNum":0},{"pickups":[],"deliveries":[],"dayName":"Monday","dayNum":1},{"pickups":[],"deliveries":[],"dayName":"Tuesday","dayNum":2},{"pickups":[],"deliveries":[],"dayName":"Wednesday","dayNum":3},{"pickups":[],"deliveries":[],"dayName":"Thursday","dayNum":4},{"pickups":[{"name":"a","address":"adda","notes":"","dayName":"Friday","dayNum":5},{"name":"b","address":"addb","notes":"","dayName":"Friday","dayNum":5},{"name":"c","address":"addc","notes":"","dayName":"Friday","dayNum":5}],"deliveries":[{"name":"1","address":"add1","notes":"","dayName":"Friday","dayNum":5},{"name":"2","address":"add2","notes":"","dayName":"Friday","dayNum":5},{"name":"3","address":"add3","notes":"","dayName":"Friday","dayNum":5}],"dayName":"Friday","dayNum":5},{"pickups":[],"deliveries":[],"dayName":"Saturday","dayNum":6}],"recentAssignmentsByDate":[["2026-12-04T05:00:00.000Z",[{"name":"JTEST","date":"2026-12-04T05:00:00.000Z","pickups":"a,b,c","deliveries":"1,2,3","assignmentID":""}]],["2026-12-17T05:00:00.000Z",[{"name":" ","date":"2026-12-17T23:29:42.903Z","pickups":"","deliveries":"","assignmentID":""}]]],"recurringAssignments":[{"assignments":[],"dayName":"Sunday","dayNum":0},{"assignments":[],"dayName":"Monday","dayNum":1},{"assignments":[],"dayName":"Tuesday","dayNum":2},{"assignments":[],"dayName":"Wednesday","dayNum":3},{"assignments":[],"dayName":"Thursday","dayNum":4},{"assignments":[],"dayName":"Friday","dayNum":5},{"assignments":[],"dayName":"Saturday","dayNum":6}]}/*/!gjs*/;
+      const loadingDots = document.getElementById("loadDots");
+      const maxDots = 3;
+      let dotCount = 0;
+      const loadInterval = setInterval(() => {
+        dotCount = (dotCount + 1) % (maxDots + 1);
+        loadingDots.textContent = ".".repeat(dotCount);
+      }, 500);
     </script>
-    <!--!gjs--><script src="site.js.html"></script><!--/!gjs-->
-    <script>
-      //this is inserted in the js
-      /*gjs-rawJS-gjs*/
-    </script>
+    <!--supposedly <? blocks are ignored by html parsers, so this will work...-->
+    <? if (false) { ?>
+      <script>const testing=true;</script>
+      <!-- <a id="importedScript"></a>
+      <script>document.getElementById("importedScript").innerHTML=fetch("site.js.html")</script> -->
+      <script src="site.js.html"></script>
+    <? } ?>
+    <?!= importJS("site.js") ?>
+
+<!-- // I envision a main area, sidebar, and top bar, and a few dropdowns/configs in the top left.
+// the sidebar holds recent weeks' assignments, ideally grouped by week, the top bar holds unnassigned pickups and deliveries, and...
+// the main area has a bunch of collapsable sections for the different people, which when expanded holds a list of pickups and a list of deliveries
+// drag and drop to move pickups and deliveries, and the area to the left with the previous assignments sorts them by week, with each week being a drop down, 
+// assignments should appear greyed/reded out, and if their pickups/deliveries do exist they may show an apply button with a warning before applying, all if they are "invalid"
+// assignments are "invalid" if associated pickups and deliveries are not all available in either the unsorted section or the person who it would assign to.
+// valid assignments should appear normal with an apply button that will... apply it. 
+// entire weeks with valid assignments should appear with a button to apply all contained assignments as well.
+// there should be buttons to add pickups/deliveries, and on each one to delete it, and deleting should require a confirmation.
+// when opened there should be a linked/embedded initial json passed from the gappscript containing all deliveries, all pickups, up to 7 weeks of previous assignments, and current assignments.
+// when the submit button is pressed it should pass back a json containing current assignments, deleted {deliveries, pickups}, new {deliveries, pickups}, and an exiting boolean
+/*
+UI ARCHITECTURE & SPEC
+
+Layout:
+- Top-Left: Config dropdowns / filters.
+- Top Bar: Unassigned pickups & deliveries pool + "Add Pickup/Delivery" buttons.
+- Left Sidebar: Historical assignments (up to 7 weeks), grouped by week in collapsible dropdowns.
+- Main Area: Collapsible sections per person, each containing assigned Pickups and Deliveries lists.
+
+Interactions:
+- Drag-and-drop pickups/deliveries between the Top Bar and People sections.
+- Delete buttons on individual pickups/deliveries (requires confirmation prompt).
+- Sidebar Historical Assignments:
+* Valid (all items in Unassigned or target person's list): Normal styling + "Apply" button.
+* Conflict/Invalid (items assigned elsewhere or missing): Greyed/red styling. If items still exist elsewhere, allow "Apply" with a confirmation warning; otherwise disable.
+* Week Header: Includes an "Apply All" button for weeks with valid assignments.
+
+Data Contract (Apps Script <-> HTML):
+- On Load (embedded JSON): { pickups, deliveries, recentAssignments (up to 7 weeks), currentAssignments }
+- On Submit (returned JSON): { currentAssignments, deleted: { pickups, deliveries }, new: { pickups, deliveries }, exiting: boolean }
+*/ -->
   </body>
 </html>
