@@ -118,7 +118,7 @@ function importFile(filename) {
 function makeAss() {
   console.log("makeAss()");
   const UI = SpreadsheetApp.getUi();
-  const dialog = HtmlService.createTemplate("site").evaluate()
+  const dialog = HtmlService.createTemplateFromFile("site").evaluate()
     .setTitle("Make Assignments")
     .setWidth(1200)
     .setHeight(800);
