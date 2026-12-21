@@ -95,13 +95,12 @@ function runServer(funcName, ...args) {
 }
 /** @type {Promise<InitData> | InitData} */
 // @ts-ignore
-let INIT_DATA = runServer("fetchInfo").then(initDataJsonString=>{
-        /** @type {InitData} */
-        const initDataParsed = JSON.parse(initDataJsonString);
-        initDataParsed.recentAssignmentsByDate = initDataParsed.recentAssignmentsByDate.map(v=>{
+let INIT_DATA = runServer("fetchInfo").then((/** @type {InitData} */initDataJsonObj)=>{
+        // we need to restore the contained dates
+        initDataJsonObj.recentAssignmentsByDate = initDataJsonObj.recentAssignmentsByDate.map(v=>{
             return [new Date(v[0]),v[1].map(ve=>{ve.date=new Date(ve.date);return ve;})];
         });
-        return initDataParsed;
+        return initDataJsonObj;
     }).then((initDataJson) => {
         INIT_DATA = initDataJson;
         return initDataJson;
