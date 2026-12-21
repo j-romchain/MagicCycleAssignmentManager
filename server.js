@@ -104,6 +104,12 @@ function fetchInfo() {
 /**
  * @param {string} filename
  */
+function importCSS(filename) {
+  return "<style>\n"+importFile(filename)+"\n</style>\n"
+}
+/**
+ * @param {string} filename
+ */
 function importJS(filename) {
   return "<script>\n"+importFile(filename)+"\n</script>\n"
 }
@@ -113,7 +119,7 @@ function importJS(filename) {
  */
 function importFile(filename) {
   console.log("importFile("+filename+")");
-  return HtmlService.createTemplateFromFile(filename).getCode();
+  return HtmlService.createTemplateFromFile(filename).getContent();
 }
 function makeAss() {
   console.log("makeAss()");

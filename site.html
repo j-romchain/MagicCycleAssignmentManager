@@ -1,8 +1,9 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="utf-8" />
     <script>
-      document.onerror = function (message, source, lineno, colno, error) {
+      window.onerror = function (message, source, lineno, colno, error) {
         clearInterval(loadInterval);
         console.error("Error loading page:", message, "at", source + ":" + lineno + ":" + colno);
         document.body.innerHTML = "<h1>Error loading page</h1><p>" + message + "</p>";
@@ -21,46 +22,49 @@
         loadingDots.textContent = ".".repeat(dotCount);
       }, 500);
     </script>
-    <!--supposedly < ? (seperate so it doesn't parse) blocks are ignored by html parsers, so this will work...-->
-    <? if (false) { ?>
-      <script>const testing=true;</script>
-      <!-- <a id="importedScript"></a>
-      <script>document.getElementById("importedScript").innerHTML=fetch("site.js.html")</script> -->
-      <script src="site.js.html"></script>
-    <? } ?>
-    <?!= importJS("site.js") ?>
+    <!-- // I envision a main area, sidebar, and top bar, and a few dropdowns/configs in the top left.
+    // the sidebar holds recent weeks' assignments, ideally grouped by week, the top bar holds unnassigned pickups and deliveries, and...
+    // the main area has a bunch of collapsable sections for the different people, which when expanded holds a list of pickups and a list of deliveries
+    // drag and drop to move pickups and deliveries, and the area to the left with the previous assignments sorts them by week, with each week being a drop down, 
+    // assignments should appear greyed/reded out, and if their pickups/deliveries do exist they may show an apply button with a warning before applying, all if they are "invalid"
+    // assignments are "invalid" if associated pickups and deliveries are not all available in either the unsorted section or the person who it would assign to.
+    // valid assignments should appear normal with an apply button that will... apply it. 
+    // entire weeks with valid assignments should appear with a button to apply all contained assignments as well.
+    // there should be buttons to add pickups/deliveries, and on each one to delete it, and deleting should require a confirmation.
+    // when opened there should be a linked/embedded initial json passed from the gappscript containing all deliveries, all pickups, up to 7 weeks of previous assignments, and current assignments.
+    // when the submit button is pressed it should pass back a json containing current assignments, deleted {deliveries, pickups}, new {deliveries, pickups}, and an exiting boolean
+    /*
+    UI ARCHITECTURE & SPEC
 
-<!-- // I envision a main area, sidebar, and top bar, and a few dropdowns/configs in the top left.
-// the sidebar holds recent weeks' assignments, ideally grouped by week, the top bar holds unnassigned pickups and deliveries, and...
-// the main area has a bunch of collapsable sections for the different people, which when expanded holds a list of pickups and a list of deliveries
-// drag and drop to move pickups and deliveries, and the area to the left with the previous assignments sorts them by week, with each week being a drop down, 
-// assignments should appear greyed/reded out, and if their pickups/deliveries do exist they may show an apply button with a warning before applying, all if they are "invalid"
-// assignments are "invalid" if associated pickups and deliveries are not all available in either the unsorted section or the person who it would assign to.
-// valid assignments should appear normal with an apply button that will... apply it. 
-// entire weeks with valid assignments should appear with a button to apply all contained assignments as well.
-// there should be buttons to add pickups/deliveries, and on each one to delete it, and deleting should require a confirmation.
-// when opened there should be a linked/embedded initial json passed from the gappscript containing all deliveries, all pickups, up to 7 weeks of previous assignments, and current assignments.
-// when the submit button is pressed it should pass back a json containing current assignments, deleted {deliveries, pickups}, new {deliveries, pickups}, and an exiting boolean
-/*
-UI ARCHITECTURE & SPEC
+    Layout:
+    - Top-Left: Config dropdowns / filters.
+    - Top Bar: Unassigned pickups & deliveries pool + "Add Pickup/Delivery" buttons.
+    - Left Sidebar: Historical assignments (up to 7 weeks), grouped by week in collapsible dropdowns.
+    - Main Area: Collapsible sections per person, each containing assigned Pickups and Deliveries lists.
 
-Layout:
-- Top-Left: Config dropdowns / filters.
-- Top Bar: Unassigned pickups & deliveries pool + "Add Pickup/Delivery" buttons.
-- Left Sidebar: Historical assignments (up to 7 weeks), grouped by week in collapsible dropdowns.
-- Main Area: Collapsible sections per person, each containing assigned Pickups and Deliveries lists.
+    Interactions:
+    - Drag-and-drop pickups/deliveries between the Top Bar and People sections.
+    - Delete buttons on individual pickups/deliveries (requires confirmation prompt).
+    - Sidebar Historical Assignments:
+    * Valid (all items in Unassigned or target person's list): Normal styling + "Apply" button.
+    * Conflict/Invalid (items assigned elsewhere or missing): Greyed/red styling. If items still exist elsewhere, allow "Apply" with a confirmation warning; otherwise disable.
+    * Week Header: Includes an "Apply All" button for weeks with valid assignments.
 
-Interactions:
-- Drag-and-drop pickups/deliveries between the Top Bar and People sections.
-- Delete buttons on individual pickups/deliveries (requires confirmation prompt).
-- Sidebar Historical Assignments:
-* Valid (all items in Unassigned or target person's list): Normal styling + "Apply" button.
-* Conflict/Invalid (items assigned elsewhere or missing): Greyed/red styling. If items still exist elsewhere, allow "Apply" with a confirmation warning; otherwise disable.
-* Week Header: Includes an "Apply All" button for weeks with valid assignments.
-
-Data Contract (Apps Script <-> HTML):
-- On Load (embedded JSON): { pickups, deliveries, recentAssignments (up to 7 weeks), currentAssignments }
-- On Submit (returned JSON): { currentAssignments, deleted: { pickups, deliveries }, new: { pickups, deliveries }, exiting: boolean }
-*/ -->
+    Data Contract (Apps Script <-> HTML):
+    - On Load (embedded JSON): { pickups, deliveries, recentAssignments (up to 7 weeks), currentAssignments }
+    - On Submit (returned JSON): { currentAssignments, deleted: { pickups, deliveries }, new: { pickups, deliveries }, exiting: boolean }
+    */ -->
+    <div id="scriptsDiv">
+      <!--supposedly < ? (seperate so it doesn't parse) blocks are ignored by html parsers, so this will work...-->
+      <? if (false) { ?>
+        <script>const testing=true;</script>
+        <!-- <a id="importedScript"></a>
+        <script>document.getElementById("importedScript").innerHTML=fetch("site.js.html")</script> -->
+        <script src="site.js.html"></script>
+        <style src="site.css.html"></style>
+      <? } ?>
+      <?!= importJS("site.js") ?>
+      <?!= importCSS("site.css") ?>
+    </div>
   </body>
 </html>

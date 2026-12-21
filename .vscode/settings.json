@@ -6,6 +6,7 @@
     ".gas-sync": true
   },
   "files.associations": {
-    "*.js.html": "javascript"
+    "*.js.html": "javascript",
+    "*.css.html": "css"
   }
 }

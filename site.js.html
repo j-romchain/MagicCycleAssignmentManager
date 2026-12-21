@@ -1,5 +1,6 @@
 // @ts-check
 /// <reference path="./types.js" />
+console.log("load site.js.html start.");
 // /** @import * as ts from "./types.js" */
 // /** @typedef {import("./types.js")} ts */
 /** @type {Weekday[]} */
@@ -71,10 +72,14 @@ const testData = {
 * @returns {Promise<any>}
 */
 function runServer(funcName, ...args) {
+    console.log("gas server request: " + funcName);
     /** @ts-ignore */
-    if (testing) switch(funcName) {
-        case "fetchInfo": return new Promise(y=>y(JSON.stringify(testData)));
-        default: throw new Error(funcName + " on server has not been stubed for testing.");
+    if (testing) {
+        console.log("testing response to: " + funcName);
+        switch(funcName) {
+            case "fetchInfo": return new Promise(y=>y(JSON.stringify(testData)));
+            default: throw new Error(funcName + " on server has not been stubed for testing.");
+        }
     }
     return new Promise((resolve, reject) => {
     /** @ts-ignore */
@@ -82,7 +87,7 @@ function runServer(funcName, ...args) {
         .withSuccessHandler(resolve)
         .withFailureHandler(reject)
         [funcName](...args);
-    });
+    }).finally(()=>console.log("gas server response to: " + funcName));
 }
 /** @type {Promise<InitData> | InitData} */
 // @ts-ignore
@@ -105,3 +110,4 @@ new Promise(y=>y(INIT_DATA)).then((initDataJson) => {
     initDataElem.textContent =
         JSON.stringify(initDataJson, null, 2);
 });
+console.log("load site.js.html finish.");
