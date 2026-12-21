@@ -8,11 +8,12 @@
         console.error("Error loading page:", message, "at", source + ":" + lineno + ":" + colno);
         document.body.innerHTML = "<h1>Error loading page</h1><p>" + message + "</p>";
       };
-      window.addEventListener('unhandledrejection', function(event) {
+      window.addEventListener('unhandledrejection', (event)=>{
         handleError(event.reason + "\n" + event.message, event.promise, "unknown", "unknown", "unknown");
-        // console.error('Unhandled rejection (promise: ', event.promise, ', reason: ', event.reason, ').');
       });
-      window.onerror = (...args)=>{handleError(...args);window.onerror(...args);}
+      window.addEventListener("error",(event)=>{
+        handleError(event.message, event.source, event.lineno, event.colno, event.error);
+      });
     </script>
   </head>
   <body>

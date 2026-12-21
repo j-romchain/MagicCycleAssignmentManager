@@ -78,16 +78,16 @@ function runServer(funcName, ...args) {
     if (testing) {
         console.log("testing response to: " + funcName);
         switch(funcName) {
-            case "fetchInfo": return new Promise(y=>y(JSON.stringify(testData)));
+            case "fetchInfo": return new Promise(y=>y(JSON.parse(JSON.stringify(testData))));
             default: throw new Error(funcName + " on server has not been stubed for testing.");
         }
     }
     const prom = new Promise((resolve, reject) => {
     /** @ts-ignore */
     google.script.run
-        .withSuccessHandler(resolve)
+        .withSuccessHandler((/** @type {string} */ v)=>resolve(JSON.parse(v)))
         .withFailureHandler(reject)
-        [funcName](...args);
+        .getJSON(funcName,...args);
     });
     prom.then(v=>console.log(v));
     prom.finally(()=>console.log("gas server response to: " + funcName));

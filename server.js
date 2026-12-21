@@ -16,6 +16,15 @@ function onLoad() {
   Menu.addItem("Update Forms Manual", "updateForms");
   Menu.addToUi();
 }
+/**
+* @param {string} funcName
+* @param  {...any} args
+* @returns {string}
+*/
+function getJSON(funcName, ...args) {
+  // @ts-ignore
+  return JSON.stringify(globalThis[funcName](...args));
+}
 /** 
  * @returns {InitData}
  */
