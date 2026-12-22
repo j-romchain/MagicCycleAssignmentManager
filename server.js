@@ -54,25 +54,23 @@ function fetchInfo() {
   if (!aLLPeople) { throw new Error("No people found in Config sheet!"); }
   console.log("people Pulled, processing...");
   const people = aLLPeople.filter(v=>v[0]!="").map(v=>{return{name:v[0],email:v[1]}});
-  console.log("people processed, fetching pickups/deliveries...");
-  const rawPD = configSheet.getRangeList(["E3:AT"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
-  if (!rawPD) { throw new Error("No pickups/deliveries found in Config sheet!"); }
-  console.log("pickups/deliveries pulled, processing...");
-  const pdsByWeekday = weekdays.map((dayName,dayNum)=>{
-    const offset = 6*dayNum;
-    const dayPickups = rawPD.map(row=>{
-      const subsection = row.slice(offset,offset + 3);
-      const [name, address, notes] = subsection;
-      return {name, address, notes, dayName, dayNum};
-    }).filter(v=>v.name !== "");
-    const dayDeliveries = rawPD.map(row=>{
-      const subsection = row.slice(offset + 3,offset + 6);
-      const [name, address, notes] = subsection;
-      return {name, address, notes, dayName, dayNum};
-    }).filter(v=>v.name !== "");
-    return {pickups:dayPickups, deliveries:dayDeliveries, dayName, dayNum};
-  });
-  console.log("pickups/deliveries processed, fetching assignments...");
+  console.log("people processed, fetching pickups...");
+  const rawPs = configSheet.getRangeList(["E3:N"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
+  if (!rawPs) { throw new Error("No pickups found in Config sheet!"); }
+  console.log("pickups pulled, processing...");
+  const pickups = rawPs.map(/** @type {function((string | undefined)[]): Delivery}*/row=>{
+    const [name, address, notes, S, M, T, W, H, F, Sat] = row;
+    return {name, address, notes, days:(/** @type {weekBools}*/[!!S, !!M, !!T, !!W, !!H, !!F, !!Sat])};
+  }).filter(v=>v.name !== "");
+  console.log("pickups processed, fetching deliveries...");
+  const rawDs = configSheet.getRangeList(["O3:X"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
+  if (!rawDs) { throw new Error("No deliveries found in Config sheet!"); }
+  console.log("deliveries pulled, processing...");
+  const deliveries = rawDs.map(/** @type {function((string | undefined)[]): Delivery}*/(row)=>{
+    const [name, address, notes, S, M, T, W, H, F, Sat] = row;
+    return (/** @type {Delivery} */{name, address, notes, days:(/** @type {weekBools}*/[!!S, !!M, !!T, !!W, !!H, !!F, !!Sat])});
+  }).filter(v=>v.name !== "");
+  console.log("deliveries processed, fetching assignments...");
   const rawARs = assignmentSheet.getRangeList(["A3:E"+Math.min(people.length*20,1000,aslr),"B3:B"+Math.min(people.length*20,1000,aslr),"F3:Z"+Math.min(people.length,aslr)]).getRanges();
   if (!rawARs || rawARs.length < 3) { throw new Error("Bad Assignments sheet formatting!"); }
   console.log("assignments pulled, processing RAs...");
@@ -108,7 +106,7 @@ function fetchInfo() {
     return {assignments, dayName, dayNum};
   });
   console.log("CAs processed, all done, returning info...");
-  return {people, pdsByWeekday, recentAssignmentsByDate: RAsByD, currentAssignments: CAs};
+  return {people, pickups, deliveries, recentAssignmentsByDate: RAsByD, currentAssignments: CAs};
 }
 /**
  * @param {string} filename

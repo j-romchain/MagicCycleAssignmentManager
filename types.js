@@ -5,28 +5,20 @@
  * @prop {string | undefined} name
  * @prop {string | undefined} email
  */
+/** @typedef {[boolean,boolean,boolean,boolean,boolean,boolean,boolean]} WeekBools */
 /**
  * @typedef {Object} Pickup
  * @prop {string | undefined} name
  * @prop {string | undefined} address
  * @prop {string | undefined} notes
- * @prop {Weekday} dayName
- * @prop {number} dayNum
+ * @prop {WeekBools} days
  */
 /**
  * @typedef {Object} Delivery
  * @prop {string | undefined} name
  * @prop {string | undefined} address
  * @prop {string | undefined} notes
- * @prop {Weekday} dayName
- * @prop {number} dayNum
- */
-/**
- * @typedef {Object} WeekdayPDs
- * @prop {Pickup[]} pickups
- * @prop {Delivery[]} deliveries
- * @prop {Weekday} dayName
- * @prop {number} dayNum
+ * @prop {WeekBools} days
  */
 /** 
  * @typedef {Object} RecentAssignment
@@ -53,7 +45,8 @@
 /**
  * @typedef {Object} InitData
  * @prop {Person[]} people
- * @prop {WeekdayPDs[]} pdsByWeekday
+ * @prop {Pickup[]} pickups
+ * @prop {Delivery[]} deliveries
  * @prop {[Date,RecentAssignment[]][]} recentAssignmentsByDate
  * @prop {CurrentAssignment[]} currentAssignments
  */
