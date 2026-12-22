@@ -17,5 +17,10 @@
     "**/*.d.ts",
     "**/*.js",
     "**/types.js"
+  ],
+  "exclude": [
+    "/mnt/fast255/IdeaProjects/**",
+    "/mnt/distributedLinks/IdeaProjects/**",
+    "/mnt/fast255/IdeaProjects/**"
   ]
 }

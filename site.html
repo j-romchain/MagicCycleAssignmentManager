@@ -48,10 +48,8 @@
       <div id="app">
         <header class="topbar">
           <div class="top-left">
-            <label>
-              Week
-              <select id="weekday-filter">
-                <option value="">All weekdays</option>
+            <div class="top-controls-left">
+              <select id="weekday-filter" aria-label="Weekday">
                 <option>Sunday</option>
                 <option>Monday</option>
                 <option>Tuesday</option>
@@ -60,9 +58,15 @@
                 <option>Friday</option>
                 <option>Saturday</option>
               </select>
-            </label>
-            <button class="btn" type="button">Add Pickup</button>
-            <button class="btn" type="button">Add Delivery</button>
+              <button class="btn" id="add-pickup-button" type="button">Add Pickup</button>
+              <button class="btn" id="add-delivery-button" type="button">Add Delivery</button>
+            </div>
+            <div class="top-controls-right">
+              <span id="save-status" role="status" aria-live="polite"></span>
+              <button class="btn" id="clear-day-button" type="button">Clear Day</button>
+              <button class="btn" id="clear-all-button" type="button">Clear All</button>
+              <button class="btn primary" id="save-button" type="button">Save</button>
+            </div>
           </div>
           <section class="pool-group" aria-labelledby="unassigned-pickups-heading">
             <div class="pool-header">
@@ -85,15 +89,10 @@
             <div id="recent-assignments"></div>
           </aside>
           <main class="main-area" aria-labelledby="people-heading">
-            <h2 id="people-heading">People</h2>
+            <h2 id="people-heading"><span id="people-count">0 People / 0 Unassigned</span></h2>
             <div id="people-list"></div>
           </main>
         </div>
-        <footer class="footerbar">
-          <span id="save-status" role="status" aria-live="polite"></span>
-          <button class="btn" id="cancel-button" type="button">Cancel</button>
-          <button class="btn primary" id="save-button" type="button">Save Assignments</button>
-        </footer>
       </div>
     </template>
     <!-- // I envision a main area, sidebar, and top bar, and a few dropdowns/configs in the top left.
