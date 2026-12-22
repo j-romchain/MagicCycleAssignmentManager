@@ -58,17 +58,17 @@ function fetchInfo() {
   const rawPs = configSheet.getRangeList(["E3:N"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
   if (!rawPs) { throw new Error("No pickups found in Config sheet!"); }
   console.log("pickups pulled, processing...");
-  const pickups = rawPs.map(/** @type {function((string | undefined)[]): Delivery}*/row=>{
+  const pickups = rawPs.map(row=>{
     const [name, address, notes, S, M, T, W, H, F, Sat] = row;
-    return {name, address, notes, days:(/** @type {weekBools}*/[!!S, !!M, !!T, !!W, !!H, !!F, !!Sat])};
+    return /** @type {Pickup} */({name, address, notes, days:parseWeekdayFlags(S,M,T,W,H,F,Sat)});
   }).filter(v=>v.name !== "");
   console.log("pickups processed, fetching deliveries...");
   const rawDs = configSheet.getRangeList(["O3:X"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
   if (!rawDs) { throw new Error("No deliveries found in Config sheet!"); }
   console.log("deliveries pulled, processing...");
-  const deliveries = rawDs.map(/** @type {function((string | undefined)[]): Delivery}*/(row)=>{
+  const deliveries = rawDs.map(row=>{
     const [name, address, notes, S, M, T, W, H, F, Sat] = row;
-    return (/** @type {Delivery} */{name, address, notes, days:(/** @type {weekBools}*/[!!S, !!M, !!T, !!W, !!H, !!F, !!Sat])});
+    return /** @type {Delivery} */({name, address, notes, days:parseWeekdayFlags(S,M,T,W,H,F,Sat)});
   }).filter(v=>v.name !== "");
   console.log("deliveries processed, fetching assignments...");
   const rawARs = assignmentSheet.getRangeList(["A3:E"+Math.min(people.length*20,1000,aslr),"B3:B"+Math.min(people.length*20,1000,aslr),"F3:Z"+Math.min(people.length,aslr)]).getRanges();
@@ -164,6 +164,25 @@ function sendMail() {
 function updateForms() {
   //todo
 
+}
+/**
+ * @param {string | undefined} S
+ * @param {string | undefined} M
+ * @param {string | undefined} T
+ * @param {string | undefined} W
+ * @param {string | undefined} H
+ * @param {string | undefined} F
+ * @param {string | undefined} Sat
+ * @returns {WeekBools}
+ */
+function parseWeekdayFlags(S,M,T,W,H,F,Sat) {
+  const parse = (/** @type {string | undefined} */ value) => {
+    if (value === undefined) return false;
+    const normalized = value.trim().toLowerCase();
+    return normalized === "true" || normalized === "x" || normalized === "yes" ||
+      normalized === "y" || normalized === "1" || normalized === "✓";
+  };
+  return [parse(S),parse(M),parse(T),parse(W),parse(H),parse(F),parse(Sat)];
 }
 /**
  * @param {Date|number|string} v

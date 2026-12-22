@@ -1,11 +1,11 @@
 // @ts-check
 /** @typedef {"Sunday"|"Monday"|"Tuesday"|"Wednesday"|"Thursday"|"Friday"|"Saturday"} Weekday */
+/** @typedef {[boolean,boolean,boolean,boolean,boolean,boolean,boolean]} WeekBools */
 /**
  * @typedef {Object} Person
  * @prop {string | undefined} name
  * @prop {string | undefined} email
  */
-/** @typedef {[boolean,boolean,boolean,boolean,boolean,boolean,boolean]} WeekBools */
 /**
  * @typedef {Object} Pickup
  * @prop {string | undefined} name
