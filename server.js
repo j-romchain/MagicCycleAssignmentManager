@@ -146,6 +146,16 @@ function makeAss() {
   UI.showModalDialog(dialog, "Make Assignments");
 }
 /**
+ * TODO: Apply pickup/delivery diffs and current assignments, then optionally send emails.
+ * @param {{
+ *   deleted: {pickups: (Pickup|Delivery)[], deliveries: (Pickup|Delivery)[]},
+ *   new: {pickups: (Pickup|Delivery)[], deliveries: (Pickup|Delivery)[]}
+ * }} diff
+ * @param {CurrentAssignment[]} currentAssignments
+ * @param {boolean} sendEmails
+ */
+function save(diff, currentAssignments, sendEmails) {}
+/**
  * @param {{name:string, date:Date, pickups:string, deliveries:string, assignmentID:string}} assignment
  * @param {{name:string, address:string, notes:string, dayName:string, dayNum:number}[]} remainingPickups
  * @returns {boolean}

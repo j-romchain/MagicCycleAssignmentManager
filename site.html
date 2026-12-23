@@ -60,7 +60,6 @@
               </select>
             </div>
             <div class="top-controls-right">
-              <span id="save-status" role="status" aria-live="polite"></span>
               <div class="top-action-grid">
                 <button class="btn" id="clear-all-button" type="button">Clear All</button>
                 <button class="btn" id="clear-day-button" type="button">Clear Day</button>
@@ -119,6 +118,7 @@
           <aside class="sidebar" aria-labelledby="history-heading">
             <h2 id="history-heading">Recent Assignments</h2>
             <div id="recent-assignments"></div>
+            <div id="save-status" class="sidebar-status" role="status" aria-live="polite"></div>
           </aside>
           <main class="main-area" aria-labelledby="people-heading">
             <h2 id="people-heading"><span id="people-count">0 People / 0 Unassigned</span></h2>
@@ -127,38 +127,21 @@
         </div>
       </div>
     </template>
-    <!-- // I envision a main area, sidebar, and top bar, and a few dropdowns/configs in the top left.
-    // the sidebar holds recent weeks' assignments, ideally grouped by week, the top bar holds unnassigned pickups and deliveries, and...
-    // the main area has a bunch of collapsable sections for the different people, which when expanded holds a list of pickups and a list of deliveries
-    // drag and drop to move pickups and deliveries, and the area to the left with the previous assignments sorts them by week, with each week being a drop down, 
-    // assignments should appear greyed/reded out, and if their pickups/deliveries do exist they may show an apply button with a warning before applying, all if they are "invalid"
-    // assignments are "invalid" if associated pickups and deliveries are not all available in either the unsorted section or the person who it would assign to.
-    // valid assignments should appear normal with an apply button that will... apply it. 
-    // entire weeks with valid assignments should appear with a button to apply all contained assignments as well.
-    // there should be buttons to add pickups/deliveries, and on each one to delete it, and deleting should require a confirmation.
-    // when opened there should be a linked/embedded initial json passed from the gappscript containing all deliveries, all pickups, up to 7 weeks of previous assignments, and current assignments.
-    // when the submit button is pressed it should pass back a json containing current assignments, deleted {deliveries, pickups}, new {deliveries, pickups}, and an exiting boolean
-    /*
-    UI ARCHITECTURE & SPEC
+    <!--
+    UI overview:
+    - Top-left: weekday filter and assignment action controls.
+    - Top pools: selected-weekday unassigned pickups/deliveries; plus/edit/delete actions.
+    - Left sidebar: recent assignments filtered by selected weekday.
+    - Main area: collapsible person cards with compact holdings and expanded pickup/delivery drop zones.
 
-    Layout:
-    - Top-Left: Config dropdowns / filters.
-    - Top Bar: Unassigned pickups & deliveries pool + "Add Pickup/Delivery" buttons.
-    - Left Sidebar: Historical assignments (up to 7 weeks), grouped by week in collapsible dropdowns.
-    - Main Area: Collapsible sections per person, each containing assigned Pickups and Deliveries lists.
+    Data flow:
+    - Apps Script supplies people, pickups/deliveries, recent assignments, and current assignments.
+    - Frontend drag/drop state is maintained by the embedded UI script.
+    - Save actions prepare a frontend payload; Save and Send Emails remains frontend-only until GAS save/email endpoints exist.
 
-    Interactions:
-    - Drag-and-drop pickups/deliveries between the Top Bar and People sections.
-    - Delete buttons on individual pickups/deliveries (requires confirmation prompt).
-    - Sidebar Historical Assignments:
-    * Valid (all items in Unassigned or target person's list): Normal styling + "Apply" button.
-    * Conflict/Invalid (items assigned elsewhere or missing): Greyed/red styling. If items still exist elsewhere, allow "Apply" with a confirmation warning; otherwise disable.
-    * Week Header: Includes an "Apply All" button for weeks with valid assignments.
-
-    Data Contract (Apps Script <-> HTML):
-    - On Load (embedded JSON): { pickups, deliveries, recentAssignments (up to 7 weeks), currentAssignments }
-    - On Submit (returned JSON): { currentAssignments, deleted: { pickups, deliveries }, new: { pickups, deliveries }, exiting: boolean }
-    */ -->
+    Local preview:
+    - The false-GAS block permits static preview. GAS template expressions are processed/evaluated only in Apps Script.
+    -->
     <div id="scriptsDiv">
       <!--supposedly < ? (seperate so it doesn't parse) blocks are ignored by html parsers, so this will work...-->
       <? if (false) { ?>
