@@ -51,11 +51,26 @@ const testData = {
         {"name":"2","address":"add2","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"3","address":"add3","notes":"","days":[true,true,true,true,true,true,true]}
     ],"recentAssignmentsByDate":[
-        [new Date("2026-12-04T05:00:00.000Z"),[
-            {"name":"Martina Gallagher","date":new Date("2026-12-04T05:00:00.000Z"),"pickups":"a,b,c","deliveries":"1,2,3","assignmentID":""}
+        [new Date("2026-12-13T05:00:00.000Z"),[
+            {"name":"Martina Gallagher","date":new Date("2026-12-13T05:00:00.000Z"),"pickups":"a,b","deliveries":"1,2","assignmentID":"SUN-001"}
+        ]],
+        [new Date("2026-12-14T05:00:00.000Z"),[
+            {"name":"Abby Carson","date":new Date("2026-12-14T05:00:00.000Z"),"pickups":"b,c","deliveries":"2,3","assignmentID":"MON-001"}
+        ]],
+        [new Date("2026-12-15T05:00:00.000Z"),[
+            {"name":"Vilma Rychlik","date":new Date("2026-12-15T05:00:00.000Z"),"pickups":"a,c","deliveries":"1,3","assignmentID":"TUE-001"}
+        ]],
+        [new Date("2026-12-16T05:00:00.000Z"),[
+            {"name":"Martina Gallagher","date":new Date("2026-12-16T05:00:00.000Z"),"pickups":"Common Market 85","deliveries":"Families in Need","assignmentID":"WED-001"}
         ]],
         [new Date("2026-12-17T05:00:00.000Z"),[
-            {"name":" ","date":new Date("2026-12-17T23:29:42.903Z"),"pickups":"","deliveries":"","assignmentID":""}
+            {"name":"Abby Carson","date":new Date("2026-12-17T05:00:00.000Z"),"pickups":"Roots Market Olney","deliveries":"Beyond Shelter ","assignmentID":"THU-001"}
+        ]],
+        [new Date("2026-12-18T05:00:00.000Z"),[
+            {"name":"Martina Gallagher","date":new Date("2026-12-18T05:00:00.000Z"),"pickups":"a,b,c","deliveries":"1,2,3","assignmentID":"FRI-001"}
+        ]],
+        [new Date("2026-12-19T05:00:00.000Z"),[
+            {"name":"Vilma Rychlik","date":new Date("2026-12-19T05:00:00.000Z"),"pickups":"Common Market 7th","deliveries":"Frederick Community Fridge","assignmentID":"SAT-001"}
         ]]
     ],"currentAssignments":[
         {"assignments":[],"dayName":"Sunday","dayNum":0},
@@ -204,6 +219,21 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
     const locationNotes = document.getElementById("location-notes");
     const locationAddress = document.getElementById("location-address");
 
+    if (locationDialog instanceof HTMLDialogElement) {
+        locationDialog.addEventListener("cancel", event => {
+            event.preventDefault();
+            locationDialog.close();
+        });
+    }
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" &&
+            locationDialog instanceof HTMLDialogElement &&
+            locationDialog.open) {
+            event.preventDefault();
+            locationDialog.close();
+        }
+    });
+
     /**
      * @param {"pickup"|"delivery"} type
      * @param {"add"|"edit"} mode
@@ -304,12 +334,12 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
             renderPersonZones();
             renderPeopleCount();
         });
-
-        const locationCancel = document.getElementById("location-cancel");
-        locationCancel?.addEventListener("click", () => {
-            if (locationDialog instanceof HTMLDialogElement) locationDialog.close();
-        });
     }
+
+    const locationCancel = document.getElementById("location-cancel");
+    locationCancel?.addEventListener("click", () => {
+        if (locationDialog instanceof HTMLDialogElement) locationDialog.close();
+    });
 
     /**
      * @param {Entry} entry
@@ -327,40 +357,60 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
             chip.classList.add("dragging");
             const addPickup = document.getElementById("add-pickup-button");
             const addDelivery = document.getElementById("add-delivery-button");
-            const typeLabel = entry.type === "pickup" ? "Pickup" : "Delivery";
             if (addPickup) {
-                addPickup.textContent = "Edit " + typeLabel;
+                addPickup.textContent = "✎";
                 addPickup.dataset.action = "edit";
-                addPickup.classList.add("drag-target");
+                addPickup.classList.add("pool-edit-target");
+                addPickup.classList.remove("pool-add-button");
             }
             if (addDelivery) {
-                addDelivery.textContent = "Delete " + typeLabel;
-                addDelivery.dataset.action = "delete";
-                addDelivery.classList.add("drag-target", "danger");
+                addDelivery.textContent = "✎";
+                addDelivery.dataset.action = "edit";
+                addDelivery.classList.add("pool-edit-target");
+                addDelivery.classList.remove("pool-add-button");
             }
+            ["delete-pickup-button", "delete-delivery-button"].forEach(id => {
+                const deleteButton = document.getElementById(id);
+                if (deleteButton instanceof HTMLButtonElement) {
+                    deleteButton.hidden = false;
+                    deleteButton.dataset.action = "delete";
+                }
+            });
         });
         chip.addEventListener("dragend", () => {
             chip.classList.remove("dragging");
             const addPickup = document.getElementById("add-pickup-button");
             const addDelivery = document.getElementById("add-delivery-button");
             if (addPickup) {
-                addPickup.textContent = "Add Pickup";
+                addPickup.textContent = "+";
                 delete addPickup.dataset.action;
-                addPickup.classList.remove("drag-target");
+                addPickup.classList.remove("pool-edit-target");
+                addPickup.classList.add("pool-add-button");
             }
             if (addDelivery) {
-                addDelivery.textContent = "Add Delivery";
+                addDelivery.textContent = "+";
                 delete addDelivery.dataset.action;
-                addDelivery.classList.remove("drag-target", "danger");
+                addDelivery.classList.remove("pool-edit-target");
+                addDelivery.classList.add("pool-add-button");
             }
+            ["delete-pickup-button", "delete-delivery-button"].forEach(id => {
+                const deleteButton = document.getElementById(id);
+                if (deleteButton instanceof HTMLButtonElement) {
+                    deleteButton.hidden = true;
+                    deleteButton.dataset.action = "";
+                }
+            });
         });
         return chip;
     };
 
     const renderPools = () => {
         if (!pickupPool || !deliveryPool) return;
-        pickupPool.replaceChildren();
-        deliveryPool.replaceChildren();
+        [pickupPool, deliveryPool].forEach(pool => {
+            Array.from(pool.children).forEach(child => {
+                if (!child.classList.contains("pool-header")) child.remove();
+            });
+        });
         const selectedDay = weekdayFilter instanceof HTMLSelectElement ? weekdayFilter.value : weekdays[new Date().getDay()];
         const visibleEntries = entries.filter(entry =>
             locations.get(entry.key) === "pool" && entry.dayName === selectedDay);
@@ -466,6 +516,8 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
     };
     applyEntryAction(document.getElementById("add-pickup-button"));
     applyEntryAction(document.getElementById("add-delivery-button"));
+    applyEntryAction(document.getElementById("delete-pickup-button"));
+    applyEntryAction(document.getElementById("delete-delivery-button"));
 
     document.getElementById("add-pickup-button")?.addEventListener("click", event => {
         if (!(event.currentTarget instanceof HTMLElement) || event.currentTarget.dataset.action) return;

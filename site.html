@@ -47,8 +47,8 @@
     <template id="app-template">
       <div id="app">
         <header class="topbar">
-          <div class="top-left">
-            <div class="top-controls-left">
+          <div class="top-controls-left">
+            <div class="top-controls-left-inner">
               <select id="weekday-filter" aria-label="Weekday">
                 <option>Sunday</option>
                 <option>Monday</option>
@@ -58,15 +58,15 @@
                 <option>Friday</option>
                 <option>Saturday</option>
               </select>
-              <button class="btn" id="add-pickup-button" type="button">Add Pickup</button>
-              <button class="btn" id="add-delivery-button" type="button">Add Delivery</button>
             </div>
             <div class="top-controls-right">
               <span id="save-status" role="status" aria-live="polite"></span>
-              <button class="btn" id="clear-day-button" type="button">Clear Day</button>
-              <button class="btn" id="clear-all-button" type="button">Clear All</button>
-              <button class="btn primary" id="save-button" type="button">Save</button>
-              <button class="btn primary" id="save-send-button" type="button">Save & Email</button>
+              <div class="top-action-grid">
+                <button class="btn" id="clear-all-button" type="button">Clear All</button>
+                <button class="btn" id="clear-day-button" type="button">Clear Day</button>
+                <button class="btn primary" id="save-button" type="button">Save</button>
+                <button class="btn primary" id="save-send-button" type="button">Save & Email</button>
+              </div>
             </div>
           </div>
           <dialog id="location-dialog">
@@ -94,20 +94,26 @@
               </div>
             </form>
           </dialog>
-          <section class="pool-group" aria-labelledby="unassigned-pickups-heading">
+          <div class="pools-row">
+          <div class="pool-shell">
             <div class="pool-header">
-              <span id="unassigned-pickups-heading">Unassigned Pickups</span>
-              <span id="pickup-count"></span>
+              <button class="btn pool-add-button" id="add-pickup-button" type="button" aria-label="Add Pickup" title="Add Pickup">+</button>
+              <button class="btn pool-delete-target" id="delete-pickup-button" type="button" aria-label="Delete Pickup" title="Delete Pickup" hidden>🗑</button>
+              <span id="unassigned-pickups-heading" class="floating-text">Unassigned Pickups</span>
+              <span id="pickup-count" class="floating-text"></span>
             </div>
-            <div id="unassigned-pickups" class="chip-list"></div>
-          </section>
-          <section class="pool-group" aria-labelledby="unassigned-deliveries-heading">
+            <div id="unassigned-pickups" class="pool-group chip-list" aria-labelledby="unassigned-pickups-heading"></div>
+          </div>
+          <div class="pool-shell">
             <div class="pool-header">
-              <span id="unassigned-deliveries-heading">Unassigned Deliveries</span>
-              <span id="delivery-count"></span>
+              <button class="btn pool-add-button" id="add-delivery-button" type="button" aria-label="Add Delivery" title="Add Delivery">+</button>
+              <button class="btn pool-delete-target" id="delete-delivery-button" type="button" aria-label="Delete Delivery" title="Delete Delivery" hidden>🗑</button>
+              <span id="unassigned-deliveries-heading" class="floating-text">Unassigned Deliveries</span>
+              <span id="delivery-count" class="floating-text"></span>
             </div>
-            <div id="unassigned-deliveries" class="chip-list"></div>
-          </section>
+            <div id="unassigned-deliveries" class="pool-group chip-list" aria-labelledby="unassigned-deliveries-heading"></div>
+          </div>
+          </div>
         </header>
         <div class="workspace">
           <aside class="sidebar" aria-labelledby="history-heading">
