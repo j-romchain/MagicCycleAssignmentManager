@@ -1,6 +1,30 @@
 // @ts-check
 /// <reference path="./types.js" />
 console.log("load site.js.html start.");
+
+/**
+ * @param {"light"|"dark"|null} theme
+ */
+const setTheme = (theme) => {
+    if (theme === "dark") {
+        document.documentElement.dataset.theme = "dark";
+    } else if (theme === "light") {
+        document.documentElement.dataset.theme = "light";
+    } else {
+        delete document.documentElement.dataset.theme;
+    }
+};
+
+const themeParam = new URLSearchParams(window.location.search).get("theme");
+if (themeParam === "dark" || themeParam === "light") {
+    setTheme(themeParam);
+} else if (themeParam === "auto" || themeParam === null) {
+    setTheme(null);
+}
+
+// @ts-ignore Exposed intentionally for console/theme automation use.
+window.setTheme = setTheme;
+
 // @ts-ignore
 const testing = typeof isFalseGAS !=="undefined";
 // /** @import * as ts from "./types.js" */

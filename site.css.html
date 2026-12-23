@@ -11,6 +11,41 @@
 --danger: #cf222e;
 --danger-bg: #fff1f2;
 --warn-bg: #fff8c5;
+--subtle-panel: #fafbfc;
+}
+:root[data-theme="dark"] {
+color-scheme: dark;
+--bg: #0d1117;
+--panel: #161b22;
+--border: #30363d;
+--text: #e6edf3;
+--muted: #8b949e;
+--accent: #58a6ff;
+--accent-faded: #1f2d3d;
+--positive: #57d13b;
+--positive-faded: #20351c;
+--danger: #ff7b72;
+--danger-bg: #3d1d20;
+--warn-bg: #3d3518;
+--subtle-panel: #1c2128;
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) {
+color-scheme: dark;
+--bg: #0d1117;
+--panel: #161b22;
+--border: #30363d;
+--text: #e6edf3;
+--muted: #8b949e;
+--accent: #58a6ff;
+--accent-faded: #1f2d3d;
+--positive: #57d13b;
+--positive-faded: #20351c;
+--danger: #ff7b72;
+--danger-bg: #3d1d20;
+--warn-bg: #3d3518;
+--subtle-panel: #1c2128;
+}
 }
 * { box-sizing: border-box; }
 body {
@@ -98,7 +133,7 @@ position: sticky;
 bottom: 0;
 margin-top: 1em;
 padding: .5em;
-background: rgb(255 255 255 / 92%);
+background: var(--panel);
 border-top: .0625em solid var(--border);
 font-size: .75em;
 }
@@ -152,7 +187,7 @@ min-height: 0;
 border: .0625em dashed var(--border);
 border-radius: .375em;
 padding: .375em .5em;
-background: #fafbfc;
+background: var(--subtle-panel);
 }
 .pool-header {
 position: absolute;
@@ -202,7 +237,7 @@ color: var(--danger);
 display: none;
 }
 .floating-text{
-background: rgb(250 251 252 / 45%);
+background: var(--subtle-panel);
 backdrop-filter: blur(.0625em);
 padding: 0 .125em;
 }
@@ -299,7 +334,7 @@ border-radius: .25em;
 padding: .125em .375em;
 font-size: .6875em;
 font-weight: 500;
-background: #fafbfc;
+background: var(--subtle-panel);
 margin-left: auto;
 min-width: calc(calc(75vw - 25em)/2);
 text-align: center;
@@ -351,9 +386,9 @@ min-height: 4.375em;
 border: .0625em dashed var(--border);
 border-radius: .375em;
 padding: .375em;
-background: #fafbfc;
+background: var(--subtle-panel);
 }
-.drop-zone.drag-over { outline: .125em solid var(--accent); background: #eef6ff; }
+.drop-zone.drag-over { outline: .125em solid var(--accent); background: var(--accent-faded); }
 .empty-state {
 color: var(--muted);
 font-size: .75em;
