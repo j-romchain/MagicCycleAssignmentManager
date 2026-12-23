@@ -60,6 +60,42 @@ background: var(--panel);
 padding: .1875em 1.75em .1875em .5em;
 }
 #save-status { color: var(--muted); font-size: .75em; }
+#location-dialog {
+border: .0625em solid var(--border);
+border-radius: .5em;
+padding: 0;
+max-width: 38em;
+}
+#location-dialog form {
+display: grid;
+gap: .75em;
+padding: 1em;
+}
+#location-dialog h2 { margin: 0; }
+#location-dialog label {
+display: grid;
+gap: .25em;
+}
+#location-dialog input,
+#location-dialog textarea {
+font: inherit;
+}
+#location-dialog fieldset {
+display: flex;
+flex-wrap: wrap;
+gap: .5em;
+border: .0625em solid var(--border);
+}
+#location-dialog fieldset label {
+display: flex;
+align-items: center;
+gap: .25em;
+}
+.dialog-actions {
+display: flex;
+justify-content: flex-end;
+gap: .5em;
+}
 #add-pickup-button.drag-target,
 #add-delivery-button.drag-target {
 height: 1.75em;

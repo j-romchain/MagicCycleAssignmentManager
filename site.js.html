@@ -133,32 +133,36 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
 
     /** @type {Entry[]} */
     const entries = [];
-    initDataJson.pickups.forEach(pickup => {
-        pickup.days.forEach((active, dayNum) => {
-            if (!active) return;
-            entries.push({
-                key: "pickup|" + dayNum + "|" + (pickup.name || ""),
-                type: "pickup",
-                dayName: weekdays[dayNum],
-                dayNum,
-                name: pickup.name || "",
-                address: pickup.address || ""
+    const rebuildEntries = () => {
+        entries.splice(0);
+        initDataJson.pickups.forEach(pickup => {
+            pickup.days.forEach((active, dayNum) => {
+                if (!active) return;
+                entries.push({
+                    key: "pickup|" + dayNum + "|" + (pickup.name || ""),
+                    type: "pickup",
+                    dayName: weekdays[dayNum],
+                    dayNum,
+                    name: pickup.name || "",
+                    address: pickup.address || ""
+                });
             });
         });
-    });
-    initDataJson.deliveries.forEach(delivery => {
-        delivery.days.forEach((active, dayNum) => {
-            if (!active) return;
-            entries.push({
-                key: "delivery|" + dayNum + "|" + (delivery.name || ""),
-                type: "delivery",
-                dayName: weekdays[dayNum],
-                dayNum,
-                name: delivery.name || "",
-                address: delivery.address || ""
+        initDataJson.deliveries.forEach(delivery => {
+            delivery.days.forEach((active, dayNum) => {
+                if (!active) return;
+                entries.push({
+                    key: "delivery|" + dayNum + "|" + (delivery.name || ""),
+                    type: "delivery",
+                    dayName: weekdays[dayNum],
+                    dayNum,
+                    name: delivery.name || "",
+                    address: delivery.address || ""
+                });
             });
         });
-    });
+    };
+    rebuildEntries();
 
     /** @type {Map<string, string>} */
     const locations = new Map();
@@ -189,6 +193,123 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
             });
         });
     });
+
+    const locationDialog = document.getElementById("location-dialog");
+    const locationForm = document.getElementById("location-form");
+    const locationDialogTitle = document.getElementById("location-dialog-title");
+    const locationDialogMode = document.getElementById("location-dialog-mode");
+    const locationDialogType = document.getElementById("location-dialog-type");
+    const locationOriginalName = document.getElementById("location-original-name");
+    const locationName = document.getElementById("location-name");
+    const locationNotes = document.getElementById("location-notes");
+    const locationAddress = document.getElementById("location-address");
+
+    /**
+     * @param {"pickup"|"delivery"} type
+     * @param {"add"|"edit"} mode
+     * @param {Entry} [entry]
+     */
+    const openLocationDialog = (type, mode, entry) => {
+        if (!(locationDialog instanceof HTMLDialogElement) ||
+            !(locationDialogMode instanceof HTMLInputElement) ||
+            !(locationDialogType instanceof HTMLInputElement) ||
+            !(locationOriginalName instanceof HTMLInputElement) ||
+            !(locationName instanceof HTMLInputElement) ||
+            !(locationNotes instanceof HTMLTextAreaElement) ||
+            !(locationAddress instanceof HTMLInputElement)) return;
+        locationDialogMode.value = mode;
+        locationDialogType.value = type;
+        locationOriginalName.value = entry?.name || "";
+        if (locationDialogTitle) locationDialogTitle.textContent =
+            (mode === "add" ? "Add " : "Edit ") + (type === "pickup" ? "Pickup" : "Delivery");
+        locationName.value = entry?.name || "";
+        locationAddress.value = entry?.address || "";
+
+        const source = entry
+            ? (type === "pickup" ? initDataJson.pickups : initDataJson.deliveries)
+                .find(item => item.name === entry.name)
+            : undefined;
+        locationNotes.value = source?.notes || "";
+        const days = source?.days || [false,false,false,false,false,false,false];
+        document.querySelectorAll("[name='location-day']").forEach((checkbox, dayNum) => {
+            if (checkbox instanceof HTMLInputElement) checkbox.checked = Boolean(days[dayNum]);
+        });
+        if (mode === "add") {
+            const selectedDay = weekdayFilter instanceof HTMLSelectElement
+                ? weekdays.indexOf(/** @type {Weekday} */ (weekdayFilter.value))
+                : new Date().getDay();
+            document.querySelectorAll("[name='location-day']").forEach((checkbox, dayNum) => {
+                if (checkbox instanceof HTMLInputElement) checkbox.checked = dayNum === selectedDay;
+            });
+        }
+        locationDialog.showModal();
+    };
+
+    if (locationForm instanceof HTMLFormElement) {
+        locationForm.addEventListener("submit", event => {
+            event.preventDefault();
+            if (!(locationDialog instanceof HTMLDialogElement) ||
+                !(locationDialogMode instanceof HTMLInputElement) ||
+                !(locationDialogType instanceof HTMLInputElement) ||
+                !(locationOriginalName instanceof HTMLInputElement) ||
+                !(locationName instanceof HTMLInputElement) ||
+                !(locationNotes instanceof HTMLTextAreaElement) ||
+                !(locationAddress instanceof HTMLInputElement)) return;
+
+            const name = locationName.value.trim();
+            if (!name) return;
+            const type = /** @type {"pickup"|"delivery"} */ (locationDialogType.value);
+            const mode = /** @type {"add"|"edit"} */ (locationDialogMode.value);
+            const checkedDays = Array.from(document.querySelectorAll("[name='location-day']"))
+                .map((checkbox, dayNum) => checkbox instanceof HTMLInputElement && checkbox.checked
+                    ? dayNum
+                    : -1)
+                .filter(dayNum => dayNum >= 0);
+            const days = /** @type {WeekBools} */ ([0,1,2,3,4,5,6].map(dayNum =>
+                checkedDays.includes(dayNum)));
+
+            const sourceItems = type === "pickup" ? initDataJson.pickups : initDataJson.deliveries;
+            if (mode === "edit") {
+                const oldName = locationOriginalName.value;
+                const oldLocations = new Map(entries
+                    .filter(entry => entry.type === type && entry.name === oldName)
+                    .map(entry => [entry.dayNum, locations.get(entry.key) || "pool"]));
+                entries.filter(entry => entry.type === type && entry.name === oldName)
+                    .forEach(entry => locations.delete(entry.key));
+                const source = sourceItems.find(item => item.name === oldName);
+                if (source) {
+                    source.name = name;
+                    source.address = locationAddress.value;
+                    source.notes = locationNotes.value;
+                    source.days = days;
+                }
+                rebuildEntries();
+                entries.filter(entry => entry.type === type && entry.name === name).forEach(entry => {
+                    const oldLocation = oldLocations.get(entry.dayNum);
+                    if (oldLocation) locations.set(entry.key, oldLocation);
+                });
+            } else {
+                sourceItems.push(/** @type {Pickup|Delivery} */ ({
+                    name,
+                    address: locationAddress.value,
+                    notes: locationNotes.value,
+                    days
+                }));
+                rebuildEntries();
+                entries.filter(entry => entry.type === type && entry.name === name)
+                    .forEach(entry => locations.set(entry.key, "pool"));
+            }
+            locationDialog.close();
+            renderPools();
+            renderPersonZones();
+            renderPeopleCount();
+        });
+
+        const locationCancel = document.getElementById("location-cancel");
+        locationCancel?.addEventListener("click", () => {
+            if (locationDialog instanceof HTMLDialogElement) locationDialog.close();
+        });
+    }
 
     /**
      * @param {Entry} entry
@@ -336,14 +457,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
                 locations.delete(entry.key);
                 entries.splice(entryIndex, 1);
             } else if (actionButton.dataset.action === "edit") {
-                const editedName = window.prompt("Edit " + entry.type + " name", entry.name);
-                if (editedName === null || editedName.trim() === "") return;
-                const oldLocation = locations.get(entry.key);
-                const newKey = entry.type + "|" + entry.dayNum + "|" + editedName.trim();
-                locations.delete(entry.key);
-                entry.key = newKey;
-                entry.name = editedName.trim();
-                if (oldLocation) locations.set(newKey, oldLocation);
+                openLocationDialog(entry.type, "edit", entry);
             }
             renderPools();
             renderPersonZones();
@@ -352,6 +466,15 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
     };
     applyEntryAction(document.getElementById("add-pickup-button"));
     applyEntryAction(document.getElementById("add-delivery-button"));
+
+    document.getElementById("add-pickup-button")?.addEventListener("click", event => {
+        if (!(event.currentTarget instanceof HTMLElement) || event.currentTarget.dataset.action) return;
+        openLocationDialog("pickup", "add");
+    });
+    document.getElementById("add-delivery-button")?.addEventListener("click", event => {
+        if (!(event.currentTarget instanceof HTMLElement) || event.currentTarget.dataset.action) return;
+        openLocationDialog("delivery", "add");
+    });
 
     weekdayFilter?.addEventListener("change", () => {
         renderPools();
@@ -460,6 +583,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         const selectedDay = weekdayFilter instanceof HTMLSelectElement
             ? weekdayFilter.value
             : weekdays[new Date().getDay()];
+        if (!window.confirm("Clear assignments for " + selectedDay + "?")) return;
         entries
             .filter(entry => entry.dayName === selectedDay)
             .forEach(entry => locations.set(entry.key, "pool"));
@@ -471,6 +595,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
 
     const clearAllButton = document.getElementById("clear-all-button");
     clearAllButton?.addEventListener("click", () => {
+        if (!window.confirm("Clear assignments for all weekdays?")) return;
         entries.forEach(entry => locations.set(entry.key, "pool"));
         renderPools();
         renderPersonZones();
@@ -478,8 +603,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         if (saveStatus) saveStatus.textContent = "All assignments cleared.";
     });
 
-    const saveButton = document.getElementById("save-button");
-    saveButton?.addEventListener("click", () => {
+    const prepareSavePayload = () => {
         const currentAssignments = weekdays.map(dayName => {
             const dayNum = weekdays.indexOf(dayName);
             const assignments = initDataJson.people.map(person => {
@@ -510,6 +634,19 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         document.dispatchEvent(new CustomEvent("assignments-save", {detail: payload}));
         console.log("Assignments save payload:", payload);
         if (saveStatus) saveStatus.textContent = "Payload prepared; GAS save is not configured.";
+        return payload;
+    };
+
+    const saveButton = document.getElementById("save-button");
+    saveButton?.addEventListener("click", prepareSavePayload);
+
+    const saveSendButton = document.getElementById("save-send-button");
+    saveSendButton?.addEventListener("click", () => {
+        if (!window.confirm("Save assignments and send emails?")) return;
+        prepareSavePayload();
+        document.dispatchEvent(new CustomEvent("assignments-save-send"));
+        if (saveStatus) saveStatus.textContent =
+            "Payload prepared; GAS save and email sending are not configured.";
     });
 });
 console.log("load site.js.html finish.");
