@@ -26,7 +26,7 @@ function getJSON(funcName, ...args) {
   return JSON.stringify(globalThis[funcName](...args));
 }
 /** 
- * @returns {InitData}
+ * @returns {ServerData}
  */
 function fetchInfo() {
   console.log("fetchInfo()");
@@ -53,7 +53,7 @@ function fetchInfo() {
   const aLLPeople = configSheet.getRangeList(["C3:D"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
   if (!aLLPeople) { throw new Error("No people found in Config sheet!"); }
   console.log("people Pulled, processing...");
-  const people = aLLPeople.filter(v=>v[0]!="").map(v=>{return{name:v[0],email:v[1]}});
+  const people = aLLPeople.map(v=>{return{name:v[0]??"",email:v[1]??""}}).filter(v=>v.name!="");
   console.log("people processed, fetching pickups...");
   const rawPsRanges = configSheet.getRangeList(["E3:G"+cslr,"H3:N"+cslr]).getRanges();
   const rawPsNoWDs = rawPsRanges.shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
@@ -87,7 +87,18 @@ function fetchInfo() {
   const rawUpdRADs = rawARs[1].getValues();
   const fdUpdRADs = rawUpdRADs.filter((v,i)=>rawRAs[i][0]!="");//update for normal as well if changed
   const fdRADs = fdUpdRADs.map(v=>v.map(parseSheetDate));
-  const RAs = fdRAs.map((v,i)=>{return{name:v[0], date:fdRADs[i][0], pickups:v[2], deliveries:v[3], assignmentID:v[4]}});
+  const RAs = fdRAs.map((v,i)=>{
+    return {
+      name:v[0]??"", 
+      date:fdRADs[i][0], 
+      pickups:(v[2]?.split(",")??[])
+        .map(x=>pickups.find(z=>z.name===x)??"ERRORFINDINGPICKUPFORASSIGNMENT"), 
+      deliveries:(v[3]?.split(",")??[])
+        .map(x=>deliveries.find(z=>z.name===x)??"ERRORFINDINGDELIVERYFORASSIGNMENT"), 
+      assignmentID:v[4]??"Rand:"+Math.random()
+    };
+  }).filter(v=>v.name!="");
+  /** @type {[Date, RecentAssignment[]][]} */
   const RAsByD = RAs.reduce(
     (acc,v)=>{
       const dayDate = new Date(Math.floor((v.date.getTime()-timeOffsetMS)/dayMS)*dayMS+timeOffsetMS); //truncate to day, offset by timezone so that it doesn't get shifted when working at 7-midnight
@@ -99,17 +110,26 @@ function fetchInfo() {
       }
       return acc;
     },
-    /** @type {[Date, typeof RAs][]} */
+    /** @type {[Date, RecentAssignment[]][]} */
     ([])
   );
   console.log("RAs processed, processing CAs...");
   const rawCAs = rawARs[2].getRichTextValues().map(v=>v.map(x=>x?.getText())).filter(v=>v[0]!="");
+  /** @type {CurrentAssignmentDay[]} */
   const CAs = weekdays.map((dayName,dayNum)=>{
     const offset = 3*dayNum;
     const assignments = rawCAs.map(row=>{
       const subsection = row.slice(offset,offset + 3);
-      const [name, pickups, deliveries] = subsection;
-      return {name, pickups, deliveries, dayName, dayNum};
+      const [name, aPickups, aDeliveries] = subsection;
+      return /** @type {Assignment} */({
+        name:name ?? "", 
+        pickups:(aPickups?.split(",")??[])
+          .map(x=>pickups.find(z=>z.name===x)??"ERRORFINDINGDELIVERYFORASSIGNMENT"), 
+        deliveries:(aDeliveries?.split(",")??[])
+          .map(x=>deliveries.find(z=>z.name===x)??"ERRORFINDINGDELIVERYFORASSIGNMENT"), 
+        dayName, 
+        dayNum
+      });
     }).filter(v=>v.name !== "");
     return {assignments, dayName, dayNum};
   });
@@ -151,7 +171,7 @@ function makeAss() {
  *   deleted: {pickups: (Pickup|Delivery)[], deliveries: (Pickup|Delivery)[]},
  *   new: {pickups: (Pickup|Delivery)[], deliveries: (Pickup|Delivery)[]}
  * }} diff
- * @param {CurrentAssignment[]} currentAssignments
+ * @param {CurrentAssignmentDay[]} currentAssignments
  * @param {boolean} sendEmails
  */
 function save(diff, currentAssignments, sendEmails) {}

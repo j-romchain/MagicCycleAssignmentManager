@@ -3,50 +3,50 @@
 /** @typedef {[boolean,boolean,boolean,boolean,boolean,boolean,boolean]} WeekBools */
 /**
  * @typedef {Object} Person
- * @prop {string | undefined} name
- * @prop {string | undefined} email
+ * @prop {string} name
+ * @prop {string} email
  */
 /**
  * @typedef {Object} Pickup
- * @prop {string | undefined} name
- * @prop {string | undefined} address
- * @prop {string | undefined} notes
+ * @prop {string} name
+ * @prop {string} address
+ * @prop {string} notes
  * @prop {WeekBools} days
  */
 /**
  * @typedef {Object} Delivery
- * @prop {string | undefined} name
- * @prop {string | undefined} address
- * @prop {string | undefined} notes
+ * @prop {string} name
+ * @prop {string} address
+ * @prop {string} notes
  * @prop {WeekBools} days
  */
 /** 
  * @typedef {Object} RecentAssignment
- * @prop {string | undefined} name
+ * @prop {string} name
  * @prop {Date} date
- * @prop {string | undefined} pickups
- * @prop {string | undefined} deliveries
- * @prop {string | undefined} assignmentID
+ * @prop {(Pickup|"ERRORFINDINGPICKUPFORASSIGNMENT")[]} pickups
+ * @prop {(Delivery|"ERRORFINDINGDELIVERYFORASSIGNMENT")[]} deliveries
+ * @prop {string} assignmentID
  */
 /**
  * @typedef {Object} Assignment
- * @prop {string | undefined} name
- * @prop {string | undefined} pickups
- * @prop {string | undefined} deliveries
+ * @prop {string} name
+ * @prop {Pickup[]} pickups
+ * @prop {Delivery[]} deliveries
  * @prop {Weekday} dayName
  * @prop {number} dayNum
  */
 /**
- * @typedef {Object} CurrentAssignment
+ * @typedef {Object} CurrentAssignmentDay
  * @prop {Assignment[]} assignments
  * @prop {Weekday} dayName
  * @prop {number} dayNum
  */
 /**
- * @typedef {Object} InitData
+ * @typedef {Object} ServerData
  * @prop {Person[]} people
  * @prop {Pickup[]} pickups
  * @prop {Delivery[]} deliveries
  * @prop {[Date,RecentAssignment[]][]} recentAssignmentsByDate
- * @prop {CurrentAssignment[]} currentAssignments
+ * @prop {CurrentAssignmentDay[]} currentAssignments
  */

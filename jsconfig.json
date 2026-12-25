@@ -19,8 +19,9 @@
     "**/types.js"
   ],
   "exclude": [
-    "/mnt/fast255/IdeaProjects/**",
-    "/mnt/distributedLinks/IdeaProjects/**",
-    "/mnt/fast255/IdeaProjects/**"
+    "**/node_modules/**",
+    // "/mnt/fast255/IdeaProjects/**",
+    // "/mnt/distributedLinks/IdeaProjects/**",
+    // "/mnt/fast255/IdeaProjects/**"
   ]
 }

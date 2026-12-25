@@ -40,11 +40,7 @@ const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
  * @prop {string} name
  * @prop {string} address
  */
-/** @type {InitData & {note:string}} */
-const testData = {
-    "note":"testing",
-    "people":[{"name":"Martina Gallagher","email":"jarom.wright@missionary.org"},{"name":"Abby Carson","email":"jaromrightdragon@gmail.com"},{"name":"Vilma Rychlik","email":"jaromrightdragon+test@gmail.com"}],
-    "pickups":[
+const testPickups = /** @type {Pickup[]} */ ([
         {"name":"Common Market 85","address":"5728 Buckeystown Pike B1, Frederick, MD 21704","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"Common Market 7th","address":"927 West 7th Street, Frederick, MD 21701 ","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"Roots Market Olney","address":"16800 Georgia Ave Service Rd, Olney, MD 20832","notes":"","days":[true,true,true,true,true,true,true]},
@@ -57,7 +53,8 @@ const testData = {
         {"name":"a","address":"adda","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"b","address":"addb","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"c","address":"addc","notes":"","days":[true,true,true,true,true,true,true]}
-    ],"deliveries":[
+]);
+const testDeliveries = /** @type {Delivery[]} */ ([
         {"name":"Families in Need","address":"","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"Beyond Shelter ","address":"7516 Hayward Rd., Frederick, MD","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"Frederick Community Fridge","address":"15 W. Church St., Frederick","notes":"","days":[true,true,true,true,true,true,true]},
@@ -74,27 +71,47 @@ const testData = {
         {"name":"1","address":"add1","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"2","address":"add2","notes":"","days":[true,true,true,true,true,true,true]},
         {"name":"3","address":"add3","notes":"","days":[true,true,true,true,true,true,true]}
-    ],"recentAssignmentsByDate":[
+]);
+/** @param {string} name @returns {Pickup} */
+const findPickup = (name) => {
+    const pickup = testPickups.find((item) => item.name === name);
+    if (!pickup) throw new Error("Test pickup not found: " + name);
+    return pickup;
+};
+/** @param {string} name @returns {Delivery} */
+const findDelivery = (name) => {
+    const delivery = testDeliveries.find((item) => item.name === name);
+    if (!delivery) throw new Error("Test delivery not found: " + name);
+    return delivery;
+};
+/** @type {ServerData & {note:string}} */
+const testServerData = ({
+    "note":"testing",
+    "people":[{"name":"Martina Gallagher","email":"jarom.wright@missionary.org"},{"name":"Abby Carson","email":"jaromrightdragon@gmail.com"},{"name":"Vilma Rychlik","email":"jaromrightdragon+test@gmail.com"}],
+    "pickups":testPickups,
+    "deliveries":testDeliveries,
+    "recentAssignmentsByDate":[
         [new Date("2026-12-13T05:00:00.000Z"),[
-            {"name":"Martina Gallagher","date":new Date("2026-12-13T05:00:00.000Z"),"pickups":"a,b","deliveries":"1,2","assignmentID":"SUN-001"}
+            {"name":"Martina Gallagher","date":new Date("2026-12-13T05:00:00.000Z"),"pickups":[findPickup("a"),findPickup("b")],"deliveries":[findDelivery("1"),findDelivery("2")],"assignmentID":"SUN-001"}
         ]],
         [new Date("2026-12-14T05:00:00.000Z"),[
-            {"name":"Abby Carson","date":new Date("2026-12-14T05:00:00.000Z"),"pickups":"b,c","deliveries":"2,3","assignmentID":"MON-001"}
+            {"name":"Abby Carson","date":new Date("2026-12-14T05:00:00.000Z"),"pickups":[findPickup("b"),findPickup("c")],"deliveries":[findDelivery("2"),findDelivery("3")],"assignmentID":"MON-001"}
         ]],
         [new Date("2026-12-15T05:00:00.000Z"),[
-            {"name":"Vilma Rychlik","date":new Date("2026-12-15T05:00:00.000Z"),"pickups":"a,c","deliveries":"1,3","assignmentID":"TUE-001"}
+            {"name":"Vilma Rychlik","date":new Date("2026-12-15T05:00:00.000Z"),"pickups":[findPickup("a"),findPickup("c")],"deliveries":[findDelivery("1"),findDelivery("3")],"assignmentID":"TUE-001"}
         ]],
         [new Date("2026-12-16T05:00:00.000Z"),[
-            {"name":"Martina Gallagher","date":new Date("2026-12-16T05:00:00.000Z"),"pickups":"Common Market 85","deliveries":"Families in Need","assignmentID":"WED-001"}
+            {"name":"Martina Gallagher","date":new Date("2026-12-16T05:00:00.000Z"),"pickups":[findPickup("Common Market 85")],"deliveries":[findDelivery("Families in Need")],"assignmentID":"WED-001"}
         ]],
         [new Date("2026-12-17T05:00:00.000Z"),[
-            {"name":"Abby Carson","date":new Date("2026-12-17T05:00:00.000Z"),"pickups":"Roots Market Olney","deliveries":"Beyond Shelter ","assignmentID":"THU-001"}
+            {"name":"Abby Carson","date":new Date("2026-12-17T05:00:00.000Z"),"pickups":[findPickup("Roots Market Olney")],"deliveries":[findDelivery("Beyond Shelter")],"assignmentID":"THU-001"}
         ]],
         [new Date("2026-12-18T05:00:00.000Z"),[
-            {"name":"Martina Gallagher","date":new Date("2026-12-18T05:00:00.000Z"),"pickups":"a,b,c","deliveries":"1,2,3","assignmentID":"FRI-001"}
+            {"name":"Martina Gallagher","date":new Date("2026-12-18T05:00:00.000Z"),"pickups":[findPickup("a"),findPickup("b"),findPickup("c")],"deliveries":[findDelivery("1"),findDelivery("2"),findDelivery("3")],"assignmentID":"FRI-001"}
         ]],
         [new Date("2026-12-19T05:00:00.000Z"),[
-            {"name":"Vilma Rychlik","date":new Date("2026-12-19T05:00:00.000Z"),"pickups":"Common Market 7th","deliveries":"Frederick Community Fridge","assignmentID":"SAT-001"}
+            {"name":"Vilma Rychlik","date":new Date("2026-12-19T05:00:00.000Z"),"pickups":[findPickup("Common Market 7th")],"deliveries":[findDelivery("Frederick Community Fridge")],"assignmentID":"SAT-001"}
+                
         ]]
     ],"currentAssignments":[
         {"assignments":[],"dayName":"Sunday","dayNum":0},
@@ -103,11 +120,11 @@ const testData = {
         {"assignments":[],"dayName":"Wednesday","dayNum":3},
         {"assignments":[],"dayName":"Thursday","dayNum":4},
         {"assignments":[
-            {"name":"Martina Gallagher","pickups":"a,b,c","deliveries":"1,2,3","dayName":"Friday","dayNum":5}
+            {"name":"Martina Gallagher","pickups":[findPickup("a"),findPickup("b"),findPickup("c")],"deliveries":[findDelivery("1"),findDelivery("2"),findDelivery("3")],"dayName":"Friday","dayNum":5}
         ],"dayName":"Friday","dayNum":5},
         {"assignments":[],"dayName":"Saturday","dayNum":6}
     ]
-};
+});
 /**
 * @param {string} funcName
 * @param  {...any} args
@@ -118,7 +135,7 @@ function runServer(funcName, ...args) {
     if (testing) {
         console.log("testing response to: " + funcName);
         switch(funcName) {
-            case "fetchInfo": return new Promise(y=>y(JSON.parse(JSON.stringify(testData))));
+            case "fetchInfo": return new Promise(y=>y(JSON.parse(JSON.stringify(testServerData))));
             case "save":
                 window.alert(JSON.stringify(args, null, 2));
                 return new Promise(resolve => resolve({saved:true, sentEmails:args[2] === true}));
@@ -136,126 +153,185 @@ function runServer(funcName, ...args) {
     prom.finally(()=>console.log("gas server response to: " + funcName));
     return prom;
 }
-/** @type {Promise<InitData> | InitData} */
+/** @param {boolean} loading */
+function setLoading(loading) {
+    const loadingScreen = getElement("loading-screen", HTMLDivElement);
+    if (!loadingScreen) throw new Error("loading screen not found");
+    loadingScreen.style.display = loading ? "block" : "none";
+    // @ts-ignore Loading animation controls are declared in site.html.
+    if (loading) window.startLoadingAnimation();
+    // @ts-ignore Loading animation controls are declared in site.html.
+    else window.stopLoadingAnimation();
+}
+/** @type {ServerData} */
 // @ts-ignore
-let INIT_DATA = runServer("fetchInfo").then((/** @type {InitData} */initDataJsonObj)=>{
-        // we need to restore the contained dates
-        initDataJsonObj.recentAssignmentsByDate = initDataJsonObj.recentAssignmentsByDate.map(v=>{
+let serverData = testServerData;
+/** @type {CurrentAssignmentDay[]} */
+let assignmentsEdited = [];
+async function updateFromServer() {
+    try {
+        /** @type {ServerData} */
+        const res = await runServer("fetchInfo");
+        //restore dates
+        res.recentAssignmentsByDate = res.recentAssignmentsByDate.map(v=>{
             return [new Date(v[0]),v[1].map(ve=>{ve.date=new Date(ve.date);return ve;})];
         });
-        return initDataJsonObj;
-    }).then((initDataJson) => {
-        INIT_DATA = initDataJson;
-        return initDataJson;
-    });
-//this handles value or promise.
-Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
-    console.log("Init data:", initDataJson);
-    const initDataElem = document.getElementById("init-data");
-    if (!initDataElem) throw new Error("no initDataElem");
-    initDataElem.textContent = JSON.stringify(initDataJson, null, 2);
+        serverData = res;
+        assignmentsEdited = res.currentAssignments;
+        return res;
+    } catch (_) {
+        window.location.reload();
+    }
+}
+// deletes are processed before adds on server, so edits are just a delete and add,
+// and deleted unsaved additions/edits just get removed from the adds.
+/** @type {Pickup[]} */
+const addedPickups = [];
+/** @type {string[]} */
+const deletedPickups = [];
+const getAllPickups = () => serverData.pickups.filter(v=>!deletedPickups.some(x=>x===v.name)).concat(addedPickups);
+const getDayPickups = (/** @type {number} */ day) => getAllPickups().filter(v=>v.days[day]);
+/** @type {Delivery[]} */
+const addedDeliveries = [];
+/** @type {string[]} */
+const deletedDeliveries = [];
+const getAllDeliveries = () => serverData.deliveries.filter(v=>!deletedDeliveries.some(x=>x===v.name)).concat(addedDeliveries);
+const getDayDeliveries = (/** @type {number} */ day) => getAllDeliveries().filter(v=>v.days[day]);
 
-    const template = document.getElementById("app-template");
-    if (!(template instanceof HTMLTemplateElement)) throw new Error("app template not found");
+/**
+ * @template {typeof HTMLElement} T
+ * @param {string} id
+ * @param {T} type
+ * @returns {InstanceType<T>}
+ */
+function getElement(id,type) {
+    const gotten = document.getElementById(id);
+    if (!(gotten instanceof type)) {throw new Error("Something is wrong with '"+id+"'.");}
+    // @ts-ignore
+    return gotten;
+}
+
+//this handles value or promise.
+updateFromServer().then(() => {
+    console.log("Server data:", serverData);
+    const serverDataElem = getElement("server-data", HTMLPreElement);
+    if (!serverDataElem) throw new Error("no serverDataElem");
+    serverDataElem.textContent = JSON.stringify(serverData, null, 2);
+
+    assignmentsEdited = serverData.currentAssignments;
+
+    const template = getElement("app-template", HTMLTemplateElement);
     document.body.appendChild(template.content.cloneNode(true));
 
-    // @ts-ignore loadInterval is declared in the preceding Apps Script HTML script.
-    clearInterval(loadInterval);
-    const loadingScreen = document.getElementById("loading-screen");
-    if (loadingScreen) loadingScreen.remove();
+    setLoading(false);
 
-    const pickupPool = document.getElementById("unassigned-pickups");
-    const deliveryPool = document.getElementById("unassigned-deliveries");
-    const pickupCount = document.getElementById("pickup-count");
-    const deliveryCount = document.getElementById("delivery-count");
-    const weekdayFilter = document.getElementById("weekday-filter");
-    if (weekdayFilter instanceof HTMLSelectElement) {
-        weekdayFilter.value = weekdays[new Date().getDay()];
+    //top left elements
+    const weekdayFilter = getElement("weekday-filter", HTMLSelectElement);
+    const saveButton = getElement("save-button", HTMLButtonElement);
+    const saveSendButton = getElement("save-send-button", HTMLButtonElement);
+    const clearDayButton = getElement("clear-day-button", HTMLButtonElement);
+    const clearAllButton = getElement("clear-all-button", HTMLButtonElement);
+
+    //top left init
+    weekdayFilter.value = weekdays[new Date().getDay()];
+    function getSelectedDay() {
+        /** @ts-ignore */
+        return weekdays.indexOf(weekdayFilter.value);
     }
-
-    /** @type {Entry[]} */
-    const entries = [];
-    const rebuildEntries = () => {
-        entries.splice(0);
-        initDataJson.pickups.forEach(pickup => {
-            pickup.days.forEach((active, dayNum) => {
-                if (!active) return;
-                entries.push({
-                    key: "pickup|" + dayNum + "|" + (pickup.name || ""),
-                    type: "pickup",
-                    dayName: weekdays[dayNum],
-                    dayNum,
-                    name: pickup.name || "",
-                    address: pickup.address || ""
-                });
-            });
+    /**
+     * @param {boolean} email
+     * @returns {Promise<boolean>} success
+     */
+    async function save(email) {
+        setLoading(true);
+        return await runServer("save", email, deletedPickups, addedPickups, deletedDeliveries, addedDeliveries, assignmentsEdited)
+        .then(async ()=>{
+            alert("Save successful, re syncing from server...");
+            //success, still reload page if pulling fails, pull to update potential other person or manual changes.
+            await updateFromServer().catch(()=>window.location.reload());
+            //pull successfull, clear change lists:
+            const clear = (/** @type {any[]} */ arr) => {while (arr.length > 0) {arr.pop()}}
+            [addedDeliveries,addedPickups,deletedDeliveries,deletedPickups].map(clear);
+            setLoading(false);
+            return true;
+        },(e)=>{
+            console.warn(e);
+            alert("Save unsuccessful, error:\n"+e.message);
+            setLoading(false);
+            return false;
         });
-        initDataJson.deliveries.forEach(delivery => {
-            delivery.days.forEach((active, dayNum) => {
-                if (!active) return;
-                entries.push({
-                    key: "delivery|" + dayNum + "|" + (delivery.name || ""),
-                    type: "delivery",
-                    dayName: weekdays[dayNum],
-                    dayNum,
-                    name: delivery.name || "",
-                    address: delivery.address || ""
-                });
-            });
-        });
-    };
-    rebuildEntries();
-
-    /** @type {Map<string, string>} */
-    const locations = new Map();
-    entries.forEach(entry => locations.set(entry.key, "pool"));
-    initDataJson.currentAssignments.forEach(day => {
-        day.assignments.forEach(assignment => {
-            /** @type {("pickup"|"delivery")[]} */
-            (["pickup", "delivery"]).forEach(type => {
-                const value = type === "pickup" ? assignment.pickups : assignment.deliveries;
-                (value || "").split(",").map(name => name.trim()).filter(Boolean).forEach(name => {
-                    const existingEntry = entries.find(candidate =>
-                        candidate.type === type && candidate.dayNum === day.dayNum && candidate.name === name);
-                    let entry = existingEntry;
-                    if (!entry) {
-                        const createdEntry = {
-                            key: type + "|" + day.dayNum + "|" + name,
-                            type,
-                            dayName: day.dayName,
-                            dayNum: day.dayNum,
-                            name,
-                            address: ""
-                        };
-                        entries.push(createdEntry);
-                        entry = createdEntry;
-                    }
-                    locations.set(entry.key, "person|" + (assignment.name || ""));
-                });
-            });
-        });
+    }
+    saveButton.addEventListener("click", () => {
+        save(false).then(success => {
+            const newContent = "Save request "+(success?"sent":"failed")+"."
+            if (saveStatus) saveStatus.textContent = newContent;
+        })
+    });
+    saveSendButton.addEventListener("click", () => {
+        if (!window.confirm("Save assignments and send emails?")) return;
+        save(true).then(success => {
+            const newContent = "Save and email request "+(success?"sent":"failed")+"."
+            if (saveStatus) saveStatus.textContent = newContent;
+        })
+    });
+    clearDayButton.addEventListener("click", () => {
+        const selectedDay = getSelectedDay();
+        if (!window.confirm("Clear assignments for " + weekdays[selectedDay] + "?")) return;
+        assignmentsEdited[selectedDay] = serverData.currentAssignments[selectedDay];
+        renderUnassigned();
+        renderPeople();
+        if (saveStatus) saveStatus.textContent = weekdays[selectedDay] + " assignments cleared.";
+    });
+    clearAllButton.addEventListener("click", () => {
+        if (!window.confirm("Clear assignments for all weekdays?")) return;
+        assignmentsEdited = serverData.currentAssignments;
+        renderUnassigned();
+        renderPeople();
+        if (saveStatus) saveStatus.textContent = "All assignments cleared.";
     });
 
-    const locationDialog = document.getElementById("location-dialog");
-    const locationForm = document.getElementById("location-form");
-    const locationDialogTitle = document.getElementById("location-dialog-title");
-    const locationDialogMode = document.getElementById("location-dialog-mode");
-    const locationDialogType = document.getElementById("location-dialog-type");
-    const locationOriginalName = document.getElementById("location-original-name");
-    const locationName = document.getElementById("location-name");
-    const locationNotes = document.getElementById("location-notes");
-    const locationAddress = document.getElementById("location-address");
+    //unassigned section
+    const pickupPool = getElement("unassigned-pickups", HTMLDivElement);
+    const deliveryPool = getElement("unassigned-deliveries", HTMLDivElement);
+    const pickupCount = getElement("pickup-count", HTMLSpanElement);
+    const deliveryCount = getElement("delivery-count", HTMLSpanElement);
 
-    if (locationDialog instanceof HTMLDialogElement) {
-        locationDialog.addEventListener("cancel", event => {
-            event.preventDefault();
-            locationDialog.close();
+    function renderUnassigned() {
+        const selectedDay = getSelectedDay();
+
+        const unassignedPickups = getDayPickups(selectedDay).filter(v=>!assignmentsEdited[selectedDay].assignments.some(x=>(","+x.pickups+",").includes(","+v.name+",")));
+        const unassignedDeliveries = getDayDeliveries(selectedDay).filter(v=>!assignmentsEdited[selectedDay].assignments.some(x=>(","+x.deliveries+",").includes(","+v.name+",")));
+
+        //clear items
+        [pickupPool, deliveryPool].forEach(pool => {
+            Array.from(pool.children).forEach(child => {
+                if (!child.classList.contains("pool-header")) child.remove();
+            });
         });
-    }
+
+        unassignedPickups.forEach(v=>pickupPool.appendChild(makePickupChip(v)));
+        unassignedDeliveries.forEach(v=>deliveryPool.appendChild(makeDeliveryChip(v)));
+
+        pickupCount.textContent = String(unassignedPickups.length);
+        deliveryCount.textContent = String(unassignedDeliveries.length);
+    };
+
+    const locationDialog = getElement("location-dialog", HTMLDialogElement);
+    const locationForm = getElement("location-form", HTMLFormElement);
+    const locationDialogTitle = getElement("location-dialog-title", HTMLHeadingElement);
+    const locationDialogMode = getElement("location-dialog-mode", HTMLInputElement);
+    const locationDialogType = getElement("location-dialog-type", HTMLInputElement);
+    const locationOriginalName = getElement("location-original-name", HTMLInputElement);
+    const locationName = getElement("location-name", HTMLInputElement);
+    const locationNotes = getElement("location-notes", HTMLTextAreaElement);
+    const locationAddress = getElement("location-address", HTMLInputElement);
+
+    locationDialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        locationDialog.close();
+    });
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape" &&
-            locationDialog instanceof HTMLDialogElement &&
-            locationDialog.open) {
+        if (event.key === "Escape" && locationDialog.open) {
             event.preventDefault();
             locationDialog.close();
         }
@@ -267,13 +343,6 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
      * @param {Entry} [entry]
      */
     const openLocationDialog = (type, mode, entry) => {
-        if (!(locationDialog instanceof HTMLDialogElement) ||
-            !(locationDialogMode instanceof HTMLInputElement) ||
-            !(locationDialogType instanceof HTMLInputElement) ||
-            !(locationOriginalName instanceof HTMLInputElement) ||
-            !(locationName instanceof HTMLInputElement) ||
-            !(locationNotes instanceof HTMLTextAreaElement) ||
-            !(locationAddress instanceof HTMLInputElement)) return;
         locationDialogMode.value = mode;
         locationDialogType.value = type;
         locationOriginalName.value = entry?.name || "";
@@ -283,7 +352,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         locationAddress.value = entry?.address || "";
 
         const source = entry
-            ? (type === "pickup" ? initDataJson.pickups : initDataJson.deliveries)
+            ? (type === "pickup" ? serverData.pickups : serverData.deliveries)
                 .find(item => item.name === entry.name)
             : undefined;
         locationNotes.value = source?.notes || "";
@@ -301,18 +370,8 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         }
         locationDialog.showModal();
     };
-
-    if (locationForm instanceof HTMLFormElement) {
-        locationForm.addEventListener("submit", event => {
-            event.preventDefault();
-            if (!(locationDialog instanceof HTMLDialogElement) ||
-                !(locationDialogMode instanceof HTMLInputElement) ||
-                !(locationDialogType instanceof HTMLInputElement) ||
-                !(locationOriginalName instanceof HTMLInputElement) ||
-                !(locationName instanceof HTMLInputElement) ||
-                !(locationNotes instanceof HTMLTextAreaElement) ||
-                !(locationAddress instanceof HTMLInputElement)) return;
-
+    locationForm.addEventListener("submit", event => {
+        event.preventDefault();
             const name = locationName.value.trim();
             if (!name) return;
             const type = /** @type {"pickup"|"delivery"} */ (locationDialogType.value);
@@ -325,175 +384,203 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
             const days = /** @type {WeekBools} */ ([0,1,2,3,4,5,6].map(dayNum =>
                 checkedDays.includes(dayNum)));
 
-            const sourceItems = type === "pickup" ? initDataJson.pickups : initDataJson.deliveries;
+            const sourceItems = type === "pickup" ? serverData.pickups : serverData.deliveries;
             if (mode === "edit") {
                 const oldName = locationOriginalName.value;
-                const oldLocations = new Map(entries
-                    .filter(entry => entry.type === type && entry.name === oldName)
-                    .map(entry => [entry.dayNum, locations.get(entry.key) || "pool"]));
-                entries.filter(entry => entry.type === type && entry.name === oldName)
-                    .forEach(entry => locations.delete(entry.key));
-                const source = sourceItems.find(item => item.name === oldName);
-                if (source) {
-                    source.name = name;
-                    source.address = locationAddress.value;
-                    source.notes = locationNotes.value;
-                    source.days = days;
+                if (type === "pickup") {
+                    if (addedPickups.some(v=>v.name===oldName)) {
+                        addedPickups.splice(addedPickups.findIndex(v=>v.name===oldName),1);
+                    } else {
+                        deletedPickups.push(oldName);
+                    }
+                } else {
+                    if (addedDeliveries.some(v=>v.name===oldName)) {
+                        addedDeliveries.splice(addedDeliveries.findIndex(v=>v.name===oldName),1);
+                    } else {
+                        deletedDeliveries.push(oldName);
+                    }
                 }
-                rebuildEntries();
-                entries.filter(entry => entry.type === type && entry.name === name).forEach(entry => {
-                    const oldLocation = oldLocations.get(entry.dayNum);
-                    if (oldLocation) locations.set(entry.key, oldLocation);
-                });
+            }
+            if (type === "pickup") {
+                addedPickups.push({name, address:locationAddress.value, notes:locationNotes.value, days});
             } else {
-                sourceItems.push(/** @type {Pickup|Delivery} */ ({
-                    name,
-                    address: locationAddress.value,
-                    notes: locationNotes.value,
-                    days
-                }));
-                rebuildEntries();
-                entries.filter(entry => entry.type === type && entry.name === name)
-                    .forEach(entry => locations.set(entry.key, "pool"));
+                addedDeliveries.push({name, address:locationAddress.value, notes:locationNotes.value, days});
             }
             locationDialog.close();
-            renderPools();
-            renderPersonZones();
-            renderPeopleCount();
-        });
-    }
-
-    const locationCancel = document.getElementById("location-cancel");
-    locationCancel?.addEventListener("click", () => {
-        if (locationDialog instanceof HTMLDialogElement) locationDialog.close();
+            renderUnassigned();
     });
 
+    const locationCancel = getElement("location-cancel", HTMLButtonElement);
+    locationCancel.addEventListener("click", () => {
+        locationDialog.close();
+    });
     /**
-     * @param {Entry} entry
+     * @param {DragEvent} event
+     * @param {HTMLSpanElement} chip
+     */
+    function dragStart(event, chip) {
+        if (event.dataTransfer) event.dataTransfer.setData("text/plain", entry.key);
+        chip.classList.add("dragging");
+        const addPickup = getElement("add-pickup-button", HTMLButtonElement);
+        const addDelivery = getElement("add-delivery-button", HTMLButtonElement);
+        addPickup.textContent = "✎";
+        addPickup.dataset.action = "edit";
+        addPickup.classList.add("pool-edit-target");
+        addPickup.classList.remove("pool-add-button");
+        addDelivery.textContent = "✎";
+        addDelivery.dataset.action = "edit";
+        addDelivery.classList.add("pool-edit-target");
+        addDelivery.classList.remove("pool-add-button");
+        ["delete-pickup-button", "delete-delivery-button"].forEach(id => {
+            const deleteButton = getElement(id, HTMLButtonElement);
+            deleteButton.hidden = false;
+            deleteButton.dataset.action = "delete";
+        });
+    }
+    /**
+     * @param {DragEvent} event
+     * @param {HTMLSpanElement} chip
+     */
+    function dragEnd(event, chip) {
+        chip.classList.remove("dragging");
+        const addPickup = getElement("add-pickup-button", HTMLButtonElement);
+        const addDelivery = getElement("add-delivery-button", HTMLButtonElement);
+        addPickup.textContent = "+";
+        delete addPickup.dataset.action;
+        addPickup.classList.remove("pool-edit-target");
+        addPickup.classList.add("pool-add-button");
+        addDelivery.textContent = "+";
+        delete addDelivery.dataset.action;
+        addDelivery.classList.remove("pool-edit-target");
+        addDelivery.classList.add("pool-add-button");
+        ["delete-pickup-button", "delete-delivery-button"].forEach(id => {
+            const deleteButton = getElement(id, HTMLButtonElement);
+            deleteButton.hidden = true;
+            deleteButton.dataset.action = "";
+        });
+    }
+    /**
+     * @param {Pickup | Delivery} entry
      * @returns {HTMLSpanElement}
      */
     const makeChip = (entry) => {
         const chip = document.createElement("span");
         chip.className = "chip";
         chip.draggable = true;
-        chip.dataset.key = entry.key;
         chip.textContent = entry.name;
         chip.title = entry.address;
-        chip.addEventListener("dragstart", event => {
-            if (event.dataTransfer) event.dataTransfer.setData("text/plain", entry.key);
-            chip.classList.add("dragging");
-            const addPickup = document.getElementById("add-pickup-button");
-            const addDelivery = document.getElementById("add-delivery-button");
-            if (addPickup) {
-                addPickup.textContent = "✎";
-                addPickup.dataset.action = "edit";
-                addPickup.classList.add("pool-edit-target");
-                addPickup.classList.remove("pool-add-button");
-            }
-            if (addDelivery) {
-                addDelivery.textContent = "✎";
-                addDelivery.dataset.action = "edit";
-                addDelivery.classList.add("pool-edit-target");
-                addDelivery.classList.remove("pool-add-button");
-            }
-            ["delete-pickup-button", "delete-delivery-button"].forEach(id => {
-                const deleteButton = document.getElementById(id);
-                if (deleteButton instanceof HTMLButtonElement) {
-                    deleteButton.hidden = false;
-                    deleteButton.dataset.action = "delete";
-                }
-            });
-        });
-        chip.addEventListener("dragend", () => {
-            chip.classList.remove("dragging");
-            const addPickup = document.getElementById("add-pickup-button");
-            const addDelivery = document.getElementById("add-delivery-button");
-            if (addPickup) {
-                addPickup.textContent = "+";
-                delete addPickup.dataset.action;
-                addPickup.classList.remove("pool-edit-target");
-                addPickup.classList.add("pool-add-button");
-            }
-            if (addDelivery) {
-                addDelivery.textContent = "+";
-                delete addDelivery.dataset.action;
-                addDelivery.classList.remove("pool-edit-target");
-                addDelivery.classList.add("pool-add-button");
-            }
-            ["delete-pickup-button", "delete-delivery-button"].forEach(id => {
-                const deleteButton = document.getElementById(id);
-                if (deleteButton instanceof HTMLButtonElement) {
-                    deleteButton.hidden = true;
-                    deleteButton.dataset.action = "";
-                }
-            });
-        });
+        chip.addEventListener("dragstart", e=>dragStart(e,chip));
+        chip.addEventListener("dragend", e => dragEnd(e,chip));
         return chip;
     };
 
-    const renderPools = () => {
-        if (!pickupPool || !deliveryPool) return;
-        [pickupPool, deliveryPool].forEach(pool => {
-            Array.from(pool.children).forEach(child => {
-                if (!child.classList.contains("pool-header")) child.remove();
-            });
+    function renderPeople() {
+        //make people tags
+        const newPeopleElementPairs = serverData.people.map(person=>{
+            const name = /** @type {string} */ (person.name);
+                const card = document.createElement("details");
+                card.id = person.name.replaceAll(" ","_SPACE___");
+                card.className = "person-card";
+                const summary = document.createElement("summary");
+                summary.textContent = name;
+                /** @type {("pickup"|"delivery")[]} */
+                (["pickup", "delivery"]).forEach(type => {
+                    const compactZone = document.createElement("span");
+                    compactZone.classList.add("compact-drop-zone",type+"Zone");
+                    compactZone.dataset.person = name;
+                    compactZone.dataset.type = type;
+                    summary.appendChild(compactZone);
+                });
+                card.appendChild(summary);
+
+                const view = document.createElement("div");
+                view.className = "person-view";
+                const columns = document.createElement("div");
+                columns.className = "person-columns full-width";
+                /** @type {("pickup"|"delivery")[]} */
+                (["pickup", "delivery"]).forEach(type => {
+                    const column = document.createElement("section");
+                    const heading = document.createElement("h3");
+                    heading.textContent = type === "pickup" ? "Pickups" : "Deliveries";
+                    const zone = document.createElement("div");
+                    zone.classList.add("drop-zone",type+"Zone");
+                    zone.id = person.name.replaceAll(" ","_SPACE___")+type+"ZONE";
+                    zone.dataset.person = name;
+                    zone.dataset.type = type;
+                    zone.addEventListener("dragover", event => event.preventDefault());
+                    zone.addEventListener("drop", event => event.preventDefault());
+                    column.appendChild(heading);
+                    column.appendChild(zone);
+                    columns.appendChild(column);
+                });
+                view.appendChild(columns);
+                card.appendChild(view);
+                return {person,card};
         });
-        const selectedDay = weekdayFilter instanceof HTMLSelectElement ? weekdayFilter.value : weekdays[new Date().getDay()];
-        const visibleEntries = entries.filter(entry =>
-            locations.get(entry.key) === "pool" && entry.dayName === selectedDay);
-        visibleEntries.filter(entry => entry.type === "pickup").forEach(entry =>
-            pickupPool.appendChild(makeChip(entry)));
-        visibleEntries.filter(entry => entry.type === "delivery").forEach(entry =>
-            deliveryPool.appendChild(makeChip(entry)));
-        if (pickupCount) pickupCount.textContent = String(visibleEntries.filter(entry => entry.type === "pickup").length);
-        if (deliveryCount) deliveryCount.textContent = String(visibleEntries.filter(entry => entry.type === "delivery").length);
-    };
-
-    const renderPeopleCount = () => {
-        const peopleCount = document.getElementById("people-count");
-        if (!peopleCount) return;
-        const selectedDay = /** @type {Weekday} */ (
-            weekdayFilter instanceof HTMLSelectElement
-                ? weekdayFilter.value
-                : weekdays[new Date().getDay()]
-        );
-        const unassignedPeople = initDataJson.people.filter(person =>
-            !entries.some(entry =>
-                entry.dayName === selectedDay &&
-                locations.get(entry.key) === "person|" + (person.name || "")
-            )
-        ).length;
-        peopleCount.textContent =
-            initDataJson.people.length + " People / " + unassignedPeople + " Unassigned";
-    };
-
-    const renderPersonZones = () => {
-        document.querySelectorAll("[data-person][data-type]").forEach(zone => {
-            if (!(zone instanceof HTMLElement)) return;
-            const personName = zone.dataset.person || "";
-            const type = zone.dataset.type || "";
-            const selectedDay = weekdayFilter instanceof HTMLSelectElement
-                ? weekdayFilter.value
-                : weekdays[new Date().getDay()];
-            const chips = entries.filter(entry =>
-                locations.get(entry.key) === "person|" + personName &&
-                entry.type === type &&
-                entry.dayName === selectedDay);
-            if (zone.classList.contains("compact-drop-zone")) {
-                zone.textContent = (type === "pickup" ? "Pickups " : "Deliveries ") + chips.length;
-                return;
+        //populate the drop zones for those tags
+        newPeopleElementPairs.forEach(v=>{renderPerson(v.person.name,v.card);});
+        //replace all tags with the new ones
+        const peopleTabContainer = getElement("people-list", HTMLDivElement);
+        peopleTabContainer.replaceChildren(...newPeopleElementPairs.map(v=>v.card));
+        const peopleCountElem = getElement("people-count", HTMLSpanElement);
+        peopleCountElem.textContent =
+            serverData.people.length + " People / " + serverData.people.filter(v=>!assignmentsEdited[getSelectedDay()].assignments.some(x=>x.name===v.name)).length + " Unassigned";
+    }
+    /**
+     * @param {string} name
+     * @param {HTMLDetailsElement} [tag]
+     */
+    function renderPerson(name, tag) {
+        const selectedDay = getSelectedDay();
+        const assignments = assignmentsEdited[selectedDay].assignments.filter(v=>v.name===name);
+        if (assignments.length>1) {
+            alert("Having to merge multiple assignment entries for "+name);
+            while (assignments.length>1) {
+                const remMe = /** @type {Assignment} */(assignments.pop());
+                assignmentsEdited[selectedDay].assignments.splice(assignmentsEdited[selectedDay].assignments.indexOf(remMe),1);
+                assignments[0].pickups.push(...remMe.pickups);
+                assignments[0].pickups = assignments[0].pickups.reduce((acc,v)=>acc.indexOf(v)<0?acc.concat(v):acc,/** @type {Delivery[]}*/([]))
+                assignments[0].deliveries.push(...remMe.deliveries);
+                assignments[0].deliveries = assignments[0].deliveries.reduce((acc,v)=>acc.indexOf(v)<0?acc.concat(v):acc,/** @type {Delivery[]}*/([]))
+                //because we edit the assignment object and this is js it edits it on assignmentsEdited too!
+                //still need to remove the dud from assignmentsEdited...
             }
-            zone.replaceChildren();
-            if (chips.length === 0) {
+        }
+        const assignment = assignments[0];
+
+        const personID = assignment.name.replaceAll(" ","_SPACE___");
+        const personsTag = tag ?? getElement(personID, HTMLDetailsElement);
+        const pickupZone = personsTag.querySelectorAll("pickupZone")[0];
+        if (pickupZone.classList.contains("compact-drop-zone")) {
+            pickupZone.replaceChildren();
+            pickupZone.textContent = "Pickups "+assignment.pickups.length;
+        } else {
+            const chips = assignment.pickups.map(makePickupChip);
+            if (chips.length > 0) {
+                pickupZone.replaceChildren(...chips);
+            } else {
                 const empty = document.createElement("div");
                 empty.className = "empty-state";
-                empty.textContent = "Drop " + type + " here";
-                zone.appendChild(empty);
-            } else {
-                chips.forEach(entry => zone.appendChild(makeChip(entry)));
+                empty.textContent = "Drop Pickups here";
+                pickupZone.replaceChildren(empty);
             }
-        });
-    };
+        }
+        const deliveryZone = personsTag.querySelectorAll("deliveryZone")[0];
+        if (deliveryZone.classList.contains("compact-drop-zone")) {
+            deliveryZone.replaceChildren();
+            deliveryZone.textContent = "Deliverys "+assignment.deliveries.length;
+        } else {
+            const chips = assignment.deliveries.map(makeDeliveryChip);
+            if (chips.length > 0) {
+                deliveryZone.replaceChildren(...chips);
+            } else {
+                const empty = document.createElement("div");
+                empty.className = "empty-state";
+                empty.textContent = "Drop Deliverys here";
+                deliveryZone.replaceChildren(empty);
+            }
+        }
+    }
 
     /**
      * @param {string} targetLocation
@@ -507,7 +594,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         const entry = entries.find(candidate => candidate.key === key);
         if (targetType && (!entry || entry.type !== targetType)) return;
         locations.set(key, targetLocation);
-        renderPools();
+        renderUnassigned();
         renderPersonZones();
         renderPeopleCount();
     };
@@ -536,35 +623,33 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
             } else if (actionButton.dataset.action === "edit") {
                 openLocationDialog(entry.type, "edit", entry);
             }
-            renderPools();
+            renderUnassigned();
             renderPersonZones();
             renderPeopleCount();
         });
     };
-    applyEntryAction(document.getElementById("add-pickup-button"));
-    applyEntryAction(document.getElementById("add-delivery-button"));
-    applyEntryAction(document.getElementById("delete-pickup-button"));
-    applyEntryAction(document.getElementById("delete-delivery-button"));
+    applyEntryAction(getElement("add-pickup-button", HTMLButtonElement));
+    applyEntryAction(getElement("add-delivery-button", HTMLButtonElement));
+    applyEntryAction(getElement("delete-pickup-button", HTMLButtonElement));
+    applyEntryAction(getElement("delete-delivery-button", HTMLButtonElement));
 
-    document.getElementById("add-pickup-button")?.addEventListener("click", event => {
+    getElement("add-pickup-button", HTMLButtonElement).addEventListener("click", event => {
         if (!(event.currentTarget instanceof HTMLElement) || event.currentTarget.dataset.action) return;
         openLocationDialog("pickup", "add");
     });
-    document.getElementById("add-delivery-button")?.addEventListener("click", event => {
+    getElement("add-delivery-button", HTMLButtonElement).addEventListener("click", event => {
         if (!(event.currentTarget instanceof HTMLElement) || event.currentTarget.dataset.action) return;
         openLocationDialog("delivery", "add");
     });
 
     weekdayFilter?.addEventListener("change", () => {
-        renderPools();
-        renderPersonZones();
-        renderPeopleCount();
+        renderUnassigned();
+        renderPeople();
         renderRecentAssignments();
     });
 
     const renderRecentAssignments = () => {
-        const recentAssignments = document.getElementById("recent-assignments");
-        if (!recentAssignments) return;
+        const recentAssignments = getElement("recent-assignments", HTMLDivElement);
         recentAssignments.replaceChildren();
         const selectedDay = /** @type {Weekday} */ (
             weekdayFilter instanceof HTMLSelectElement
@@ -572,7 +657,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
                 : weekdays[new Date().getDay()]
         );
         const selectedDayNum = weekdays.indexOf(selectedDay);
-        initDataJson.recentAssignmentsByDate.forEach(([date, assignments]) => {
+        serverData.recentAssignmentsByDate.forEach(([date, assignments]) => {
             if (date.getDay() !== selectedDayNum) return;
             const group = document.createElement("details");
             group.className = "week-group";
@@ -629,7 +714,7 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
                             candidate.type === "delivery" && candidate.name === name);
                         if (entry) locations.set(entry.key, "person|" + assignment.name);
                     });
-                    renderPools();
+                    renderUnassigned();
                     renderPersonZones();
                     renderPeopleCount();
                     renderRecentAssignments();
@@ -648,9 +733,8 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
     };
     renderRecentAssignments();
 
-    const peopleList = document.getElementById("people-list");
-    if (peopleList) {
-        initDataJson.people.forEach(person => {
+    const peopleList = getElement("people-list", HTMLDivElement);
+        serverData.people.forEach(person => {
             const card = document.createElement("details");
             card.className = "person-card";
             const summary = document.createElement("summary");
@@ -697,42 +781,19 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
             card.appendChild(view);
             peopleList.appendChild(card);
         });
-    }
 
-    renderPools();
+
+    renderUnassigned();
     renderPersonZones();
     renderPeopleCount();
 
-    const saveStatus = document.getElementById("save-status");
-    const clearDayButton = document.getElementById("clear-day-button");
-    clearDayButton?.addEventListener("click", () => {
-        const selectedDay = weekdayFilter instanceof HTMLSelectElement
-            ? weekdayFilter.value
-            : weekdays[new Date().getDay()];
-        if (!window.confirm("Clear assignments for " + selectedDay + "?")) return;
-        entries
-            .filter(entry => entry.dayName === selectedDay)
-            .forEach(entry => locations.set(entry.key, "pool"));
-        renderPools();
-        renderPersonZones();
-        renderPeopleCount();
-        if (saveStatus) saveStatus.textContent = selectedDay + " assignments cleared.";
-    });
+    const saveStatus = getElement("save-status", HTMLDivElement);
 
-    const clearAllButton = document.getElementById("clear-all-button");
-    clearAllButton?.addEventListener("click", () => {
-        if (!window.confirm("Clear assignments for all weekdays?")) return;
-        entries.forEach(entry => locations.set(entry.key, "pool"));
-        renderPools();
-        renderPersonZones();
-        renderPeopleCount();
-        if (saveStatus) saveStatus.textContent = "All assignments cleared.";
-    });
 
     const prepareSavePayload = () => {
         const currentAssignments = weekdays.map(dayName => {
             const dayNum = weekdays.indexOf(dayName);
-            const assignments = initDataJson.people.map(person => {
+            const assignments = serverData.people.map(person => {
                 const personLocation = "person|" + (person.name || "");
                 const pickups = entries.filter(entry =>
                     entry.dayNum === dayNum &&
@@ -763,33 +824,6 @@ Promise.resolve(INIT_DATA).then((/** @type {InitData} */ initDataJson) => {
         return payload;
     };
 
-    const saveButton = document.getElementById("save-button");
-    saveButton?.addEventListener("click", () => {
-        const payload = prepareSavePayload();
-        const diff = {deleted: payload.deleted, new: payload.new};
-        runServer("save", diff, payload.currentAssignments, false)
-            .then(() => {
-                if (saveStatus) saveStatus.textContent = "Save request sent.";
-            })
-            .catch(error => {
-                console.error(error);
-                if (saveStatus) saveStatus.textContent = "Save request failed.";
-            });
-    });
 
-    const saveSendButton = document.getElementById("save-send-button");
-    saveSendButton?.addEventListener("click", () => {
-        if (!window.confirm("Save assignments and send emails?")) return;
-        const payload = prepareSavePayload();
-        const diff = {deleted: payload.deleted, new: payload.new};
-        runServer("save", diff, payload.currentAssignments, true)
-            .then(() => {
-                if (saveStatus) saveStatus.textContent = "Save and email request sent.";
-            })
-            .catch(error => {
-                console.error(error);
-                if (saveStatus) saveStatus.textContent = "Save and email request failed.";
-            });
-    });
 });
 console.log("load site.js.html finish.");

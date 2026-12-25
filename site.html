@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <script>
       function handleError(message, source, lineno, colno, error) {
-        clearInterval(loadInterval);
+        if (window.stopLoadingAnimation) window.stopLoadingAnimation();
         console.error("Error loading page:", message, "at", source + ":" + lineno + ":" + colno);
         document.body.innerHTML = "<h1>Error loading page</h1><p>" + message + "</p>";
       };
@@ -34,15 +34,21 @@
     <div id="loading-screen">
       <h1>Loading, please wait<a id="loadDots">...</a></h1>
     </div>
-    <pre id="init-data"></pre>
+    <pre id="server-data"></pre>
     <script>
       const loadingDots = document.getElementById("loadDots");
       const maxDots = 3;
       let dotCount = 0;
-      const loadInterval = setInterval(() => {
-        dotCount = (dotCount + 1) % (maxDots + 1);
-        loadingDots.textContent = ".".repeat(dotCount);
-      }, 500);
+      let loadInterval;
+      window.stopLoadingAnimation = () => clearInterval(loadInterval);
+      window.startLoadingAnimation = () => {
+        window.stopLoadingAnimation();
+        loadInterval = setInterval(() => {
+          dotCount = (dotCount + 1) % (maxDots + 1);
+          loadingDots.textContent = ".".repeat(dotCount);
+        }, 500);
+      };
+      window.startLoadingAnimation();
     </script>
     <template id="app-template">
       <div id="app">

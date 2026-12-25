@@ -57,7 +57,13 @@ height: 100vh;
 display: flex;
 flex-direction: column;
 }
-#loading-screen { padding: 1.5em; }
+#loading-screen {
+position: fixed;
+inset: 0;
+z-index: 1000;
+background: var(--bg);
+padding: 1.5em;
+}
 #loading-screen h1 { margin: 0; }
 #app {
 height: 100vh;
@@ -432,4 +438,4 @@ cursor: pointer;
 button.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.btn.warn { background: var(--warn-bg); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
-pre#init-data { display: none; font-size: .6875em; }
+pre#server-data { display: none; font-size: .6875em; }
