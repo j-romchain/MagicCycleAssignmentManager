@@ -44,9 +44,10 @@
  */
 /**
  * @typedef {Object} ServerData
+ * @prop {Map<string,any>} miscConfig
  * @prop {Person[]} people
  * @prop {Pickup[]} pickups
  * @prop {Delivery[]} deliveries
- * @prop {[Date,RecentAssignment[]][]} recentAssignmentsByDate
+ * @prop {RecentAssignment[]} recentAssignments
  * @prop {CurrentAssignmentDay[]} currentAssignments
  */
