@@ -1,5 +1,9 @@
-{
+
+const testData =/** @satisfies {RawServerData} */({
+  // @ts-ignore
   "note": "testing",
+  "miscConfigKeys": [],
+  "miscConfigValues": [],
   "people": [
     {"name": "Martina Gallagher", "email": "jarom.wright@missionary.org"},
     {"name": "Abby Carson", "email": "jaromrightdragon@gmail.com"},
@@ -37,14 +41,14 @@
     {"name": "2", "address": "add2", "notes": "", "days": [true,true,true,true,true,true,true]},
     {"name": "3", "address": "add3", "notes": "", "days": [true,true,true,true,true,true,true]}
   ],
-  "recentAssignmentsByDate": [
-    ["2026-12-13T05:00:00.000Z", [{"name": "Martina Gallagher", "date": "2026-12-13T05:00:00.000Z", "pickups": ["a", "b"], "deliveries": ["1", "2"], "assignmentID": "SUN-001"}]],
-    ["2026-12-14T05:00:00.000Z", [{"name": "Abby Carson", "date": "2026-12-14T05:00:00.000Z", "pickups": ["b", "c"], "deliveries": ["2", "3"], "assignmentID": "MON-001"}]],
-    ["2026-12-15T05:00:00.000Z", [{"name": "Vilma Rychlik", "date": "2026-12-15T05:00:00.000Z", "pickups": ["a", "c"], "deliveries": ["1", "3"], "assignmentID": "TUE-001"}]],
-    ["2026-12-16T05:00:00.000Z", [{"name": "Martina Gallagher", "date": "2026-12-16T05:00:00.000Z", "pickups": ["Common Market 85"], "deliveries": ["Families in Need"], "assignmentID": "WED-001"}]],
-    ["2026-12-17T05:00:00.000Z", [{"name": "Abby Carson", "date": "2026-12-17T05:00:00.000Z", "pickups": ["Roots Market Olney"], "deliveries": ["Beyond Shelter "], "assignmentID": "THU-001"}]],
-    ["2026-12-18T05:00:00.000Z", [{"name": "Martina Gallagher", "date": "2026-12-18T05:00:00.000Z", "pickups": ["a", "b", "c"], "deliveries": ["1", "2", "3"], "assignmentID": "FRI-001"}]],
-    ["2026-12-19T05:00:00.000Z", [{"name": "Vilma Rychlik", "date": "2026-12-19T05:00:00.000Z", "pickups": ["Common Market 7th"], "deliveries": ["Frederick Community Fridge"], "assignmentID": "SAT-001"}]]
+  "recentAssignments": [
+    {"assignment":{"name": "Martina Gallagher", "pickups": ["a", "b"], "deliveries": ["1", "2"]}, "date": "2026-12-13T05:00:00.000Z", "assignmentID": "SUN-001"},
+    {"assignment":{"name": "Abby Carson", "pickups": ["b", "c"], "deliveries": ["2", "3"]}, "date": "2026-12-14T05:00:00.000Z", "assignmentID": "MON-001"},
+    {"assignment":{"name": "Vilma Rychlik", "pickups": ["a", "c"], "deliveries": ["1", "3"]}, "date": "2026-12-15T05:00:00.000Z", "assignmentID": "TUE-001"},
+    {"assignment":{"name": "Martina Gallagher", "pickups": ["Common Market 85"], "deliveries": ["Families in Need"]}, "date": "2026-12-16T05:00:00.000Z", "assignmentID": "WED-001"},
+    {"assignment":{"name": "Abby Carson", "pickups": ["Roots Market Olney"], "deliveries": ["Beyond Shelter "]}, "date": "2026-12-17T05:00:00.000Z", "assignmentID": "THU-001"},
+    {"assignment":{"name": "Martina Gallagher", "pickups": ["a", "b", "c"], "deliveries": ["1", "2", "3"]}, "date": "2026-12-18T05:00:00.000Z", "assignmentID": "FRI-001"},
+    {"assignment":{"name": "Vilma Rychlik", "pickups": ["Common Market 7th"], "deliveries": ["Frederick Community Fridge"]}, "date": "2026-12-19T05:00:00.000Z", "assignmentID": "SAT-001"}
   ],
   "currentAssignments": [
     {"assignments": [], "dayName": "Sunday", "dayNum": 0},
@@ -52,7 +56,7 @@
     {"assignments": [], "dayName": "Tuesday", "dayNum": 2},
     {"assignments": [], "dayName": "Wednesday", "dayNum": 3},
     {"assignments": [], "dayName": "Thursday", "dayNum": 4},
-    {"assignments": [{"name": "Martina Gallagher", "pickups": ["a", "b", "c"], "deliveries": ["1", "2", "3"], "dayName": "Friday", "dayNum": 5}], "dayName": "Friday", "dayNum": 5},
+    {"assignments": [{"assignment":{"name": "Martina Gallagher", "pickups": ["a", "b", "c"], "deliveries": ["1", "2", "3"]}, "dayName": "Friday", "dayNum": 5}], "dayName": "Friday", "dayNum": 5},
     {"assignments": [], "dayName": "Saturday", "dayNum": 6}
   ]
-}
+});

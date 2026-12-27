@@ -17,15 +17,7 @@
     </script>
     <? if (false) { ?>
       <script>const isFalseGAS=true;</script>
-      <script>
-        const testDataRequest = new XMLHttpRequest();
-        testDataRequest.open("GET", "testData.json", false);
-        testDataRequest.send();
-        if (testDataRequest.status !== 200 && testDataRequest.status !== 0) {
-          throw new Error("Could not load testData.json: " + testDataRequest.status);
-        }
-        testData = JSON.parse(testDataRequest.responseText);
-      </script>
+      <script src="testData.js"></script>
       <script>
         fetch("site.css.html")
           .then(response => response.text())
@@ -59,7 +51,7 @@
       };
       window.startLoadingAnimation();
     </script>
-    <template id="app-template">
+    <div hidden="true" id="app-template">
       <div id="app">
         <header class="topbar">
           <div class="top-controls-left">
