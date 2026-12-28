@@ -84,27 +84,50 @@ function getElement(id,type) {
 const data = {
     setFromServer: ()=>{
         render.serverDataElem.textContent = JSON.stringify(data.server, null, 2);
-        data.assignments = data.cloneAssignmentDays(data.server.currentAssignments);
-        data.pickups = data.server.pickups.slice();
-        data.pickupsByDay = consts.weekdays.map((d,i)=>data.server.pickups.filter(x=>x.days[i]));
-        data.deliveries = data.server.deliveries.slice();
-        data.deliveriesByDay = consts.weekdays.map((d,i)=>data.server.deliveries.filter(x=>x.days[i]));
+        data.people = structuredClone(data.server.people);
+        data.addedPeople=[];
+        data.deletedPeople=[];
+        data.pickups = structuredClone(data.server.pickups);
         data.addedPickups=[];
         data.deletedPickups=[];
+        data.deliveries = structuredClone(data.server.deliveries);
         data.addedDeliveries=[];
         data.deletedDeliveries=[];
     },
     /** @type {ServerData} */
     // @ts-ignore
     server: consts.testData,
-    /** @type {CurrentAssignmentDay[]} */
-    assignments: [],
+    /** @readonly */
+    /** @type {Person[]} */
+    people:[],
+    // deletes are processed before adds on server, so edits are just a delete and add,
+    // and deleted unsaved additions/edits just get removed from the adds.
+    /** @readonly */
+    /** @type {Person[]} */
+    addedPeople: [],
+    /** @readonly */
+    /** @type {string[]} */
+    deletedPeople: [],
+    addPerson: (/** @type {Person} */person)=>{
+        if (data.people.some(v=>v.name===person.name)) throw new Error("Every person must have a different name. You tried to add 2 named '"+person.name+"'");
+        data.addedPeople.push(person);
+        data.people.push(person);
+    },
+    // deletes are processed before adds on server, so edits are just a delete and add,
+    // and deleted unsaved additions/edits just get removed from the adds. (we make sure its in deleted exactly once still though).
+    deletePerson: (/** @type {string} */personName)=>{
+        const findin = [data.people, data.addedPeople,data.deletedPeople];
+        const found = findin.map(v=>v.filter(x=>(typeof x === 'string'?x:x.name)===personName).length);
+        if (found[0]<1) throw new Error("No such person to delete.");
+        if (found[1]<1) console.log("Deleting non-added person:'"+personName+"'");
+        if (found[2]<1) console.log("Deleting non-edited person:'"+personName+"'");
+        data.people=data.people.filter(v=>v.name!==personName);
+        data.addedPeople=data.addedPeople.filter(v=>v.name!==personName);
+        data.deletedPeople = data.deletedPeople.filter(v=>v!==personName).concat(personName);
+    },
     /** @readonly */
     /** @type {Pickup[]} */
     pickups:[],
-    /** @readonly */
-    /** @type {Pickup[][]} */
-    pickupsByDay:consts.weekdays.map(v=>[]),
     // deletes are processed before adds on server, so edits are just a delete and add,
     // and deleted unsaved additions/edits just get removed from the adds.
     /** @readonly */
@@ -115,20 +138,17 @@ const data = {
     deletedPickups: [],
     addPickup: (/** @type {Pickup} */pickup)=>{
         if (data.pickups.some(v=>v.name===pickup.name)) throw new Error("Every pickup must have a different name. You tried to add 2 named '"+pickup.name+"'");
-        pickup.days.forEach((d,i)=>{if (d) {data.pickupsByDay[i].push(pickup)}});
         data.addedPickups.push(pickup);
         data.pickups.push(pickup);
     },
     // deletes are processed before adds on server, so edits are just a delete and add,
     // and deleted unsaved additions/edits just get removed from the adds. (we make sure its in deleted exactly once still though).
     deletePickup: (/** @type {string} */pickupName)=>{
-        const findin = [data.pickups, data.addedPickups,data.deletedPickups,...data.pickupsByDay];
+        const findin = [data.pickups, data.addedPickups,data.deletedPickups];
         const found = findin.map(v=>v.filter(x=>(typeof x === 'string'?x:x.name)===pickupName).length);
         if (found[0]<1) throw new Error("No such pickup to delete.");
         if (found[1]<1) console.log("Deleting non-added pickup:'"+pickupName+"'");
         if (found[2]<1) console.log("Deleting non-edited pickup:'"+pickupName+"'");
-        if (found.slice(3).reduce((a,v)=>v+a,0)<1) console.warn("Deleting pickup with no weekday occurances:'"+pickupName+"'");
-        data.pickupsByDay=data.pickupsByDay.map(v=>v.filter(v=>v.name!==pickupName));
         data.pickups=data.pickups.filter(v=>v.name!==pickupName);
         data.addedPickups=data.addedPickups.filter(v=>v.name!==pickupName);
         data.deletedPickups = data.deletedPickups.filter(v=>v!==pickupName).concat(pickupName);
@@ -136,9 +156,6 @@ const data = {
     /** @readonly */
     /** @type {Delivery[]} */
     deliveries:[],
-    /** @readonly */
-    /** @type {Delivery[][]} */
-    deliveriesByDay:consts.weekdays.map(v=>[]),
     // deletes are processed before adds on server, so edits are just a delete and add,
     // and deleted unsaved additions/edits just get removed from the adds.
     /** @readonly */
@@ -149,20 +166,17 @@ const data = {
     deletedDeliveries: [],
     addDelivery: (/** @type {Delivery} */delivery)=>{
         if (data.deliveries.some(v=>v.name===delivery.name)) throw new Error("Every delivery must have a different name. You tried to add 2 named '"+delivery.name+"'");
-        delivery.days.forEach((d,i)=>{if (d) {data.deliveriesByDay[i].push(delivery)}});
         data.addedDeliveries.push(delivery);
         data.deliveries.push(delivery);
     },
     // deletes are processed before adds on server, so edits are just a delete and add,
     // and deleted unsaved additions/edits just get removed from the adds. (we make sure its in deleted exactly once still though).
     deleteDelivery: (/** @type {string} */deliveryName)=>{
-        const findin = [data.deliveries, data.addedDeliveries,data.deletedDeliveries,...data.deliveriesByDay];
+        const findin = [data.deliveries, data.addedDeliveries,data.deletedDeliveries];
         const found = findin.map(v=>v.filter(x=>(typeof x === 'string'?x:x.name)===deliveryName).length);
         if (found[0]<1) throw new Error("No such delivery to delete.");
         if (found[1]<1) console.log("Deleting non-added delivery:'"+deliveryName+"'");
         if (found[2]<1) console.log("Deleting non-edited delivery:'"+deliveryName+"'");
-        if (found.slice(3).reduce((a,v)=>v+a,0)<1) console.warn("Deleting delivery with no weekday occurances:'"+deliveryName+"'");
-        data.deliveriesByDay=data.deliveriesByDay.map(v=>v.filter(v=>v.name!==deliveryName));
         data.deliveries=data.deliveries.filter(v=>v.name!==deliveryName);
         data.addedDeliveries=data.addedDeliveries.filter(v=>v.name!==deliveryName);
         data.deletedDeliveries = data.deletedDeliveries.filter(v=>v!==deliveryName).concat(deliveryName);
@@ -173,65 +187,70 @@ const data = {
      */
     normalizeServerData: (raw)=>{
         const miscConfig = new Map(raw.miscConfigKeys.map((v,i)=>[v,raw.miscConfigValues[i]]));
-        const pickupsByName = new Map(raw.pickups.map(pickup => [pickup.name, pickup]));
-        const deliveriesByName = new Map(raw.deliveries.map(delivery => [delivery.name, delivery]));
-        const normalizeItem = (/** @type {string} */ item, /** @type {Map<string, Pickup> | Map<string,Delivery>} */ byName, /** @type {string} */ errorName) => {
-            return byName.get(item) || errorName;
-        }; 
-        /** @type {CurrentAssignmentDay[]} */
-        const currentAssignments = raw.currentAssignments.map(day => {
-            return /** @type {CurrentAssignmentDay} */ ({
-                assignments:day.assignments.map(assignment => {
-                    return /** @type {CurrentAssignment} */ ({
-                        assignment:{
-                            name:assignment.assignment.name,
-                            pickups: assignment.assignment.pickups.map(item => normalizeItem(item, pickupsByName, "ERRORFINDINGPICKUPFORASSIGNMENT")),
-                            deliveries: assignment.assignment.deliveries.map(item => normalizeItem(item, deliveriesByName, "ERRORFINDINGDELIVERYFORASSIGNMENT")),
-                        },
-                        dayName: day.dayName,
-                        dayNum: day.dayNum
-                    });
-                }),
-                dayName: day.dayName,
-                dayNum: day.dayNum
-            });
+        const peopleByName = new Map(raw.people.map(v=>[v.name,v]));
+        const pickups = raw.pickups.map(v=>{
+            return {
+                name: v.name,
+                address: v.address,
+                notes: v.notes,
+                assignees: /** @type {Assignees} */ (/** @type {unknown} */ ([0,1,2,3,4,5,6].map(dayNum=>{
+                    const x = v.assignees[dayNum];
+                    const res = peopleByName.get(x);
+                    if (!res) {
+                        if (x && x !== "unassigned") {
+                            console.warn(v.name + " is assigned to '"+x+"', who I can't find. Unassigning them.");
+                        }
+                        return null;
+                    }
+                    return res;
+                })))
+            }
         });
-        /** @type {RecentAssignment[]} */
+        const deliveries = raw.deliveries.map(v=>{
+            return {
+                name: v.name,
+                address: v.address,
+                notes: v.notes,
+                assignees: /** @type {Assignees} */ (/** @type {unknown} */ ([0,1,2,3,4,5,6].map(dayNum=>{
+                    const x = v.assignees[dayNum];
+                    const res = peopleByName.get(x);
+                    if (!res) {
+                        if (x && x !== "unassigned") {
+                            console.warn(v.name + " is assigned to '"+x+"', who I can't find. Unassigning them.");
+                        }
+                        return null;
+                    }
+                    return res;
+                })))
+            }
+        });
+        /** @type {RecentAssignmentDay[]} */
         const recentAssignmentsFixed = raw.recentAssignments.map((v) => {
-            return /** @type {RecentAssignment} */({
+            const date = new Date(Math.floor((new Date(v.date).getTime()-consts.timeOffsetMS)/consts.dayMS)*consts.dayMS+consts.timeOffsetMS); //truncate to day, offset by timezone so that it doesn't get shifted when working at 7-midnight
+            const dayNum = date.getDay();
+            return /** @type {RecentAssignmentDay} */({
                 assignment: {
-                    name: v.assignment.name,
-                    pickups: v.assignment.pickups.map(item => normalizeItem(item, pickupsByName, "ERRORFINDINGPICKUPFORASSIGNMENT")),
-                    deliveries: v.assignment.deliveries.map(item => normalizeItem(item, deliveriesByName, "ERRORFINDINGDELIVERYFORASSIGNMENT")),
+                    dayNum,
+                    dayName: consts.weekdays[dayNum],
+                    pickupAssignments: v.pickupAssignments,
+                    deliveryAssignments: v.deliveryAssignments
                 },
-                date: new Date(Math.floor((new Date(v.date).getTime()-consts.timeOffsetMS)/consts.dayMS)*consts.dayMS+consts.timeOffsetMS), //truncate to day, offset by timezone so that it doesn't get shifted when working at 7-midnight
-                assignmentID: v.assignmentID
+                date
             });
         });
         const recentAssignmentsByDate = recentAssignmentsFixed.reduce((a,v) => {
             const found=a.find(x=>x[0].getTime()===v.date.getTime());
             if (found) {found[1].push(v);} else {a.push([v.date,[v]])}
             return a;
-        },/** @type {[Date,RecentAssignment[]][]} */([]));
+        },/** @type {[Date,RecentAssignmentDay[]][]} */([]));
         return {
             miscConfig,
-            people:raw.people,
-            pickups:raw.pickups,
-            deliveries:raw.deliveries,
-            recentAssignmentsByDate,
-            currentAssignments
+            people: raw.people,
+            pickups,
+            deliveries,
+            recentAssignmentsByDate
         };
     },
-    /** @param {CurrentAssignmentDay[]} days */
-    cloneAssignmentDays: (days) => days.map(day => ({
-        assignments: day.assignments.map(assignment => ({
-            ...assignment,
-            pickups: [...assignment.assignment.pickups],
-            deliveries: [...assignment.assignment.deliveries]
-        })), 
-        dayName: day.dayName,
-        dayNum: day.dayNum
-    })),
     updateFromServer: async () => {
         try {
             /** @type {RawServerData} */
@@ -253,19 +272,32 @@ const data = {
         return consts.weekdays.indexOf(/** @type {Weekday} */(render.topLeft.weekdayFilter.value));
     },
     /**
+     * @param {"pickup"|"delivery"} type
+     * @param {string} name
+     * @returns {Assignees}
+     */
+    readLocationAssignees: (type,name)=>{
+        return /** @type {Assignees} */ (/** @type {unknown} */ ([0,1,2,3,4,5,6].map(dayNum=>{
+            const select = document.querySelector("#location-assignee-"+dayNum);
+            if (!(select instanceof HTMLSelectElement)) throw new Error("Missing assignee dropdown for "+consts.weekdays[dayNum]+".");
+            if (select.value === "unassigned") return null;
+            const person = data.people.find(candidate=>candidate.name===select.value);
+            if (!person) throw new Error("Missing person '"+select.value+"' for "+type+" '"+name+"'.");
+            return person;
+        })));
+    },
+    /**
      * @param {boolean} email
      * @returns {Promise<boolean>} success
      */
     save: async (email) => {
         render.setLoading(true);
-        return await runServer("save", email, data.deletedPickups, data.addedPickups, data.deletedDeliveries, data.addedDeliveries, data.assignments)
+        return await runServer("save", email, data.deletedPickups, data.addedPickups, data.deletedDeliveries, data.addedDeliveries, compileAssignments())
         .then(async ()=>{
             alert("Save successful, re syncing from server...");
             //success, still reload page if pulling fails, pull to update potential other person or manual changes.
             await data.updateFromServer().catch(()=>window.location.reload());
-            //pull successfull, clear change lists:
-            const clear = (/** @type {any[]} */ arr) => {while (arr.length > 0) {arr.pop()}}
-            [data.addedDeliveries,data.addedPickups,data.deletedDeliveries,data.deletedPickups].map(clear);
+            //change lists already cleared...
             render.setLoading(false);
             return true;
         },(e)=>{
@@ -276,6 +308,16 @@ const data = {
         });
     }
 }; 
+/**
+ * @returns {{pickups:[string,Assignees][],deliveries:[string,Assignees][]}}
+ */
+function compileAssignments() {
+    return {
+        pickups: data.pickups.map(pickup=>/** @type {[string,Assignees]} */ ([pickup.name,pickup.assignees])),
+        deliveries: data.deliveries.map(delivery=>/** @type {[string,Assignees]} */ ([delivery.name,delivery.assignees]))
+    };
+}
+
 const render = {
     /** @param {boolean} loading */
     setLoading: (loading)=>{
@@ -321,14 +363,18 @@ const render = {
             tl.clearDayButton.addEventListener("click", () => {
                 const selectedDay = data.getSelectedDay();
                 if (!window.confirm("Clear assignments for " + consts.weekdays[selectedDay] + "?")) return;
-                data.assignments[selectedDay] = data.cloneAssignmentDays([data.server.currentAssignments[selectedDay]])[0];
+                console.log("Clearing assignments for " + consts.weekdays[selectedDay]);
+                data.pickups.forEach(v=>v.assignees[selectedDay]=null);
+                data.deliveries.forEach(v=>v.assignees[selectedDay]=null);
                 t.renderUnassigned();
                 m.renderPeople();
                 if (l.saveStatus) l.saveStatus.textContent = consts.weekdays[selectedDay] + " assignments cleared.";
             });
             tl.clearAllButton.addEventListener("click", () => {
                 if (!window.confirm("Clear assignments for all weekdays?")) return;
-                data.assignments = data.cloneAssignmentDays(data.server.currentAssignments);
+                console.log("Clearing all assignments");
+                data.pickups.forEach(v=>v.assignees.fill(null));
+                data.deliveries.forEach(v=>v.assignees.fill(null));
                 t.renderUnassigned();
                 m.renderPeople();
                 if (l.saveStatus) l.saveStatus.textContent = "All assignments cleared.";
@@ -349,16 +395,16 @@ const render = {
     },
     top: {
         init: ()=>{
-            const [tl,l,t,m,p,d] = [render.topLeft, render.left, render.top, render.main,render.editPlaceDialog,render.dragging];
-            d.makePickupDragTarget(t.pickupPool, ()=>data.getDayPickups(data.getSelectedDay()),()=>{t.renderUnassigned();});
-            d.makeDeliveryDragTarget(t.deliveryPool, ()=>data.getDayDeliveries(data.getSelectedDay()),()=>{t.renderUnassigned();});
+            const [tl,l,t,m,p,d] = [render.topLeft, render.left, render.top, render.main,render.editPlaceDialog,render.drag];
+            d.makePickupDragTarget(t.pickupPool, ()=>data.pickupsByDay[data.getSelectedDay()],()=>{t.renderUnassigned();});
+            d.makeDeliveryDragTarget(t.deliveryPool, ()=>data.deliveriesByDay[data.getSelectedDay()],()=>{t.renderUnassigned();});
             t.addPickupButton.addEventListener("click", event => {
                 if (t.addPickupButton.classList.contains("pool-edit-target")) return;
-                d.openLocationDialog("pickup", "add");
+                p.openLocationDialog("pickup", "add");
             });
             t.addDeliveryButton.addEventListener("click", event => {
                 if (t.addDeliveryButton.classList.contains("pool-edit-target")) return;
-                d.openLocationDialog("delivery", "add");
+                p.openLocationDialog("delivery", "add");
             });
         },
         pickupPool: getElement("unassigned-pickups", HTMLDivElement),
@@ -370,12 +416,8 @@ const render = {
         renderUnassigned: () => {
             const [tl,l,t,m,pp] = [render.topLeft, render.left, render.top, render.main,render.editPlaceDialog];
             const selectedDay = data.getSelectedDay();
-            const assignedPickupNames = new Set(data.assignments[selectedDay].assignments.flatMap(assignment =>
-                assignment.assignment.pickups.filter(pickup => typeof pickup !== "string").map(pickup => pickup.name)));
-            const assignedDeliveryNames = new Set(data.assignments[selectedDay].assignments.flatMap(assignment =>
-                assignment.assignment.deliveries.filter(delivery => typeof delivery !== "string").map(delivery => delivery.name)));
-            const unassignedPickups = data.getDayPickups(selectedDay).filter(pickup => !assignedPickupNames.has(pickup.name));
-            const unassignedDeliveries = data.getDayDeliveries(selectedDay).filter(delivery => !assignedDeliveryNames.has(delivery.name));
+            const unassignedPickups = data.pickups.filter(pickup => pickup.assignees[selectedDay]===null);
+            const unassignedDeliveries = data.deliveries.filter(delivery => delivery.assignees[selectedDay]===null);
 
             //clear items
             [t.pickupPool, t.deliveryPool].forEach(pool => {
@@ -384,8 +426,8 @@ const render = {
                 });
             });
 
-            unassignedPickups.forEach(v=>t.pickupPool.appendChild(makePickupChip(v)));
-            unassignedDeliveries.forEach(v=>t.deliveryPool.appendChild(makeDeliveryChip(v)));
+            unassignedPickups.forEach(v=>t.pickupPool.appendChild(render.drag.makePickupChip(v)));
+            unassignedDeliveries.forEach(v=>t.deliveryPool.appendChild(render.drag.makeDeliveryChip(v)));
 
             t.pickupCount.textContent = String(unassignedPickups.length);
             t.deliveryCount.textContent = String(unassignedDeliveries.length);
@@ -401,9 +443,7 @@ const render = {
         renderRecentAssignments: () => {
             const recentAssignments = getElement("recent-assignments", HTMLDivElement);
             recentAssignments.replaceChildren();
-            const selectedDay = data.getSelectedDay();
             data.server.recentAssignmentsByDate.forEach(([date, assignments]) => {
-                if (date.getDay() !== selectedDay) return;
                 const group = document.createElement("details");
                 group.className = "week-group";
                 const summary = document.createElement("summary");
@@ -415,16 +455,15 @@ const render = {
                 assignments.forEach(assignment => {
                     const row = document.createElement("div");
                     row.className = "assignment-row";
-                    const details = document.createElement("span");
-                    details.textContent = assignment.assignment.name || "Unnamed assignment";
-                    row.appendChild(details);
 
-                    const pickupObjects = assignment.assignment.pickups.filter(item => typeof item !== "string");
-                    const deliveryObjects = assignment.assignment.deliveries.filter(item => typeof item !== "string");
-                    const dayPickups = data.getDayPickups(selectedDay);
-                    const dayDeliveries = data.getDayDeliveries(selectedDay);
-                    const valid = pickupObjects.every(item => dayPickups.some(candidate => candidate.name === item.name)) &&
-                        deliveryObjects.every(item => dayDeliveries.some(candidate => candidate.name === item.name));
+                    const pickupAssignments = assignment.assignment.pickupAssignments;
+                    const deliveryAssignments = assignment.assignment.deliveryAssignments;
+                    const valid = pickupAssignments.every(item =>
+                        data.pickups.some(candidate => candidate.name === item[0]) &&
+                        data.people.some(candidate => candidate.name === item[1])) &&
+                        deliveryAssignments.every(item =>
+                            data.deliveries.some(candidate => candidate.name === item[0]) &&
+                            data.people.some(candidate => candidate.name === item[1]));
                     if (!valid) row.classList.add("invalid");
 
                     const applyButton = document.createElement("button");
@@ -433,25 +472,38 @@ const render = {
                     applyButton.textContent = "Apply";
                     applyButton.disabled = !valid;
                     applyButton.addEventListener("click", () => {
-                        if (!valid || !assignment.assignment.name) return;
-                        const day = data.assignments[selectedDay];
-                        pickupObjects.forEach(item => day.assignments.forEach(candidate => {
-                            candidate.assignment.pickups = candidate.assignment.pickups.filter(current => typeof current === "string" || current.name !== item.name);
-                        }));
-                        deliveryObjects.forEach(item => day.assignments.forEach(candidate => {
-                            candidate.assignment.deliveries = candidate.assignment.deliveries.filter(current => typeof current === "string" || current.name !== item.name);
-                        }));
-                        let target = day.assignments.find(candidate => candidate.assignment.name === assignment.assignment.name);
-                        if (!target) {
-                            target = {assignment:{name:assignment.assignment.name, pickups:[], deliveries:[]}, dayName:consts.weekdays[selectedDay], dayNum:selectedDay};
-                            day.assignments.push(target);
-                        }
-                        target.assignment.pickups = pickupObjects.map(item => /** @type {Pickup} */ (item));
-                        target.assignment.deliveries = deliveryObjects.map(item => /** @type {Delivery} */ (item));
+                        if (!valid) return;
+                        const dayNum = assignment.assignment.dayNum;
+                        data.pickups.forEach(pickup=>pickup.assignees[dayNum]=null);
+                        data.deliveries.forEach(delivery=>delivery.assignees[dayNum]=null);
+                        pickupAssignments.forEach(([pickupName, personName]) => {
+                            const pickup = data.pickups.find(candidate => candidate.name === pickupName);
+                            const person = data.people.find(candidate => candidate.name === personName);
+                            if (pickup && person) pickup.assignees[dayNum] = person;
+                        });
+                        deliveryAssignments.forEach(([deliveryName, personName]) => {
+                            const delivery = data.deliveries.find(candidate => candidate.name === deliveryName);
+                            const person = data.people.find(candidate => candidate.name === personName);
+                            if (delivery && person) delivery.assignees[dayNum] = person;
+                        });
                         render.top.renderUnassigned();
                         render.main.renderPeople();
                     });
                     row.appendChild(applyButton);
+
+                    const expando = document.createElement("details");
+                    const expandoSummary = document.createElement("summary");
+                    expandoSummary.textContent = assignment.assignment.dayName + " assignments";
+                    expando.appendChild(expandoSummary);
+                    const assignmentText = document.createElement("pre");
+                    assignmentText.textContent = [
+                        "pickups",
+                        ...pickupAssignments.map(([pickupName,personName])=>pickupName+"=>"+personName),
+                        "deliveries",
+                        ...deliveryAssignments.map(([deliveryName,personName])=>deliveryName+"=>"+personName)
+                    ].join("\n");
+                    expando.appendChild(assignmentText);
+                    row.appendChild(expando);
                     group.appendChild(row);
                 });
                 recentAssignments.appendChild(group);
@@ -474,19 +526,19 @@ const render = {
         renderPeople: () => {
             const cards = data.server.people.map(person => {
                 const name = person.name;
+                const personID = name.replaceAll(" ","_SPACE___");
                 const card = document.createElement("details");
-                card.id = name.replaceAll(" ","_SPACE___");
+                card.id = personID;
                 card.className = "person-card";
                 const summary = document.createElement("summary");
+                summary.id = personID+"_SUMMARY";
                 summary.textContent = name;
                 ["pickup","delivery"].forEach(type => {
                     const zone = document.createElement("span");
+                    zone.id = personID+"_COMPACT_"+type+"Zone";
                     zone.classList.add("compact-drop-zone", type + "Zone");
                     zone.dataset.person = name;
                     zone.dataset.type = type;
-                    zone.addEventListener("dragover", event => event.preventDefault());
-                    zone.addEventListener("drop", event => moveFromDrag(name, /** @type {"pickup"|"delivery"} */ (type), event));
-                    zone.addEventListener("click", event => event.stopPropagation());
                     summary.appendChild(zone);
                 });
                 card.appendChild(summary);
@@ -503,7 +555,7 @@ const render = {
                     zone.dataset.person = name;
                     zone.dataset.type = type;
                     zone.addEventListener("dragover", event => event.preventDefault());
-                    zone.addEventListener("drop", event => moveFromDrag(name, /** @type {"pickup"|"delivery"} */ (type), event));
+                    zone.addEventListener("drop", event => render.drag.moveFromDrag(name, /** @type {"pickup"|"delivery"} */ (type), event));
                     column.appendChild(heading);
                     column.appendChild(zone);
                     columns.appendChild(column);
@@ -513,34 +565,42 @@ const render = {
                 return card;
             });
             render.main.peopleList.replaceChildren(...cards);
-            render.main.renderPersonZones();
+            render.main.renderAllPersonZones();
         },
-        renderPersonZones: ()=>{
-            const day = data.assignments[data.getSelectedDay()];
-            document.querySelectorAll(".compact-drop-zone[data-person][data-type], .drop-zone[data-person][data-type]").forEach(zone => {
-                if (!(zone instanceof HTMLElement)) return;
-                const personName = zone.dataset.person || "";
-                const type = /** @type {"pickup"|"delivery"} */ (zone.dataset.type);
-                const assignment = day.assignments.find(candidate => candidate.assignment.name === personName);
-                const items = type === "pickup" ? (assignment?.assignment.pickups || []) : (assignment?.assignment.deliveries || []);
-                const objects = items.filter(item => typeof item !== "string");
-                if (zone.classList.contains("compact-drop-zone")) {
-                    zone.textContent = (type === "pickup" ? "Pickups " : "Deliveries ") + objects.length;
-                    return;
-                }
-                if (objects.length === 0) {
-                    const empty = document.createElement("div");
-                    empty.className = "empty-state";
-                    empty.textContent = "Drop " + (type === "pickup" ? "Pickups" : "Deliveries") + " here";
-                    zone.replaceChildren(empty);
-                } else if (type === "pickup") {
-                    zone.replaceChildren(...objects.map(item => makePickupChip(/** @type {Pickup} */ (item))));
-                } else {
-                    zone.replaceChildren(...objects.map(item => makeDeliveryChip(/** @type {Delivery} */ (item))));
-                }
+        renderAllPersonZones: ()=>{data.people.map(v=>render.main.renderPersonZone(v.name))},
+        renderPersonZone: (/** @type {string} */name)=>{
+            const d = render.drag;
+            const day = data.getSelectedDay();
+            const person = data.people.find(v=>v.name===name);
+            if (!person) throw new Error("Can't render non existent person:'"+name+"'");
+            const personBox = getElement(name.replaceAll(" ","_SPACE___"),HTMLDetailsElement);
+            const dropZones = [...personBox.querySelectorAll(".drop-zone").values()];
+            
+            const pickupZones = dropZones.filter(v=>v.classList.contains("pickupZone") && v instanceof HTMLDivElement);
+            if (pickupZones.length > 1 || pickupZones.length < 1) throw new Error((pickupZones.length > 1 ? "More":"Less")+" than 1 pickupZone on a person card.");
+            const pickupZone = pickupZones[0];
+            if (!(pickupZone instanceof HTMLDivElement)) throw new Error("This should be impossible, I litterally just filtered it 2 lines ago.");
+            pickupZone.replaceChildren();
+            const pickups = data.pickups.filter(v=>v.assignees[day]?.name===name);
+            pickups.forEach(pick=>{
+                d.putChipInZone(pickupZone,d.makePickupChip(pick));
+            });
+
+            const deliveryZones = dropZones.filter(v=>v.classList.contains("deliveryZone") && v instanceof HTMLDivElement);
+            if (deliveryZones.length > 1 || deliveryZones.length < 1) throw new Error((deliveryZones.length > 1 ? "More":"Less")+" than 1 deliveryZone on a person card.");
+            const deliveryZone = deliveryZones[0];
+            if (!(deliveryZone instanceof HTMLDivElement)) throw new Error("This should be impossible, I litterally just filtered it 2 lines ago.");
+            deliveryZone.replaceChildren();
+            const deliveries = data.deliveries.filter(v=>v.assignees[day]?.name===name);
+            deliveries.forEach(del=>{
+                d.putChipInZone(deliveryZone,d.makeDeliveryChip(del));
             });
         },
-
+    },
+    drag: {
+        makePickupChip: (/** @type {Pickup} */pickup)=>{
+            //an element, id is the pickup, all other draggable properties as required.
+        }
     },
     editPlaceDialog: {
         init: ()=>{
@@ -561,17 +621,23 @@ const render = {
                     if (!name) return;
                     const type = /** @type {"pickup"|"delivery"} */ (p.locationDialogType.value);
                     const mode = /** @type {"add"|"edit"} */ (p.locationDialogMode.value);
-                    const checkedDays = Array.from(document.querySelectorAll("[name='location-day']"))
-                        .map((checkbox, dayNum) => checkbox instanceof HTMLInputElement && checkbox.checked
-                            ? dayNum
-                            : -1)
-                        .filter(dayNum => dayNum >= 0);
-                    const days = /** @type {WeekBools} */ ([0,1,2,3,4,5,6].map(dayNum =>
-                        checkedDays.includes(dayNum)));
-
-                    
+                    const assignees = data.readLocationAssignees(type,name);
+                    const entry = {
+                        name,
+                        address: p.locationAddress.value,
+                        notes: p.locationNotes.value,
+                        assignees
+                    };
+                    const originalName = p.locationOriginalName.value;
+                    if (mode === "edit") {
+                        if (type === "pickup") data.deletePickup(originalName);
+                        else data.deleteDelivery(originalName);
+                    }
+                    if (type === "pickup") data.addPickup(entry);
+                    else data.addDelivery(entry);
                     p.locationDialog.close();
                     t.renderUnassigned();
+                    m.renderPeople();
             });
             p.locationCancel.addEventListener("click", () => {
                 p.locationDialog.close();
@@ -588,6 +654,7 @@ const render = {
         locationNotes: getElement("location-notes", HTMLTextAreaElement),
         locationAddress: getElement("location-address", HTMLInputElement),
         locationCancel: getElement("location-cancel", HTMLButtonElement),
+        locationAssignees: getElement("location-assignees", HTMLFieldSetElement),
         /**
          * @param {"pickup"|"delivery"} type
          * @param {"add"|"edit"} mode
@@ -603,17 +670,33 @@ const render = {
             p.locationName.value = entry?.name || "";
             p.locationAddress.value = entry?.address || "";
 
-            p.locationNotes.value = source?.notes || "";
-            const days = source?.days || [false,false,false,false,false,false,false];
-            document.querySelectorAll("[name='location-day']").forEach((checkbox, dayNum) => {
-                if (checkbox instanceof HTMLInputElement) checkbox.checked = Boolean(days[dayNum]);
-            });
-            if (mode === "add") {
-                const selectedDay = data.getSelectedDay();
-                document.querySelectorAll("[name='location-day']").forEach((checkbox, dayNum) => {
-                    if (checkbox instanceof HTMLInputElement) checkbox.checked = dayNum === selectedDay;
+            p.locationNotes.value = entry?.notes || "";
+            p.locationAssignees.replaceChildren();
+            const legend = document.createElement("legend");
+            legend.textContent = "Assignments by day";
+            p.locationAssignees.appendChild(legend);
+            const assignees = entry?.assignees;
+            consts.weekdays.forEach((weekday,dayNum)=>{
+                const label = document.createElement("label");
+                label.textContent = weekday + " ";
+                const select = document.createElement("select");
+                select.id = "location-assignee-"+dayNum;
+                select.name = "location-assignee-"+dayNum;
+                const unassigned = document.createElement("option");
+                unassigned.value = "unassigned";
+                unassigned.textContent = "Unassigned";
+                select.appendChild(unassigned);
+                data.people.forEach(person=>{
+                    const option = document.createElement("option");
+                    option.value = person.name;
+                    option.textContent = person.name;
+                    select.appendChild(option);
                 });
-            }
+                const assigned = assignees?.[dayNum];
+                select.value = assigned?.name || "unassigned";
+                label.appendChild(select);
+                p.locationAssignees.appendChild(label);
+            });
             p.locationDialog.showModal();
         },
     }

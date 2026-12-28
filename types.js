@@ -1,72 +1,57 @@
 // @ts-check
 /** @typedef {"Sunday"|"Monday"|"Tuesday"|"Wednesday"|"Thursday"|"Friday"|"Saturday"} Weekday */
-/** @typedef {[boolean,boolean,boolean,boolean,boolean,boolean,boolean]} WeekBools */
+/** @typedef {[string,string,string,string,string,string,string]} RawAssignees */
+/** @typedef {[Person|null,Person|null,Person|null,Person|null,Person|null,Person|null,Person|null]} Assignees */
 /**
  * @typedef {Object} Person
  * @prop {string} name
  * @prop {string} email
  */
 /**
+ * @typedef {Object} RawPickup
+ * @prop {string} name
+ * @prop {string} address
+ * @prop {string} notes
+ * @prop {RawAssignees} assignees
+ */
+/**
  * @typedef {Object} Pickup
  * @prop {string} name
  * @prop {string} address
  * @prop {string} notes
- * @prop {WeekBools} days
+ * @prop {Assignees} assignees
+ */
+/**
+ * @typedef {Object} RawDelivery
+ * @prop {string} name
+ * @prop {string} address
+ * @prop {string} notes
+ * @prop {RawAssignees} assignees
  */
 /**
  * @typedef {Object} Delivery
  * @prop {string} name
  * @prop {string} address
  * @prop {string} notes
- * @prop {WeekBools} days
+ * @prop {Assignees} assignees
  */
 /** 
  * @typedef {Object} Assignment
- * @prop {string} name
- * @prop {Pickup[]} pickups
- * @prop {Delivery[]} deliveries
+ * @prop {number} dayNum
+ * @prop {Weekday} dayName
+ * @prop {[string,string][]} pickupAssignments
+ * @prop {[string,string][]} deliveryAssignments
  */
 /** 
- * @typedef {Object} RawAssignment
- * @prop {string} name
- * @prop {string[]} pickups
- * @prop {string[]} deliveries
- */
-/** 
- * @typedef {Object} RawRecentAssignment
- * @prop {RawAssignment} assignment
+ * @typedef {Object} RawRecentAssignmentDay
+ * @prop {[string,string][]} pickupAssignments
+ * @prop {[string,string][]} deliveryAssignments
  * @prop {Date | string} date
- * @prop {string} assignmentID
  */
 /** 
- * @typedef {Object} RecentAssignment
+ * @typedef {Object} RecentAssignmentDay
  * @prop {Assignment} assignment
  * @prop {Date} date
- * @prop {string} assignmentID
- */
-/**
- * @typedef {Object} RawCurrentAssignment
- * @prop {RawAssignment} assignment
- * @prop {Weekday} dayName
- * @prop {number} dayNum
- */
-/**
- * @typedef {Object} CurrentAssignment
- * @prop {Assignment} assignment
- * @prop {Weekday} dayName
- * @prop {number} dayNum
- */
-/**
- * @typedef {Object} RawCurrentAssignmentDay
- * @prop {RawCurrentAssignment[]} assignments
- * @prop {Weekday} dayName
- * @prop {number} dayNum
- */
-/**
- * @typedef {Object} CurrentAssignmentDay
- * @prop {CurrentAssignment[]} assignments
- * @prop {Weekday} dayName
- * @prop {number} dayNum
  */
 /**
  * @typedef {Object} ServerData
@@ -74,16 +59,14 @@
  * @prop {Person[]} people
  * @prop {Pickup[]} pickups
  * @prop {Delivery[]} deliveries
- * @prop {[Date,RecentAssignment[]][]} recentAssignmentsByDate
- * @prop {CurrentAssignmentDay[]} currentAssignments
+ * @prop {[Date,RecentAssignmentDay[]][]} recentAssignmentsByDate
  */
 /**
  * @typedef {Object} RawServerData
  * @prop {string[]} miscConfigKeys
  * @prop {string[]} miscConfigValues
  * @prop {Person[]} people
- * @prop {Pickup[]} pickups
- * @prop {Delivery[]} deliveries
- * @prop {RawRecentAssignment[]} recentAssignments
- * @prop {RawCurrentAssignmentDay[]} currentAssignments
+ * @prop {RawPickup[]} pickups
+ * @prop {RawDelivery[]} deliveries
+ * @prop {RawRecentAssignmentDay[]} recentAssignments
  */

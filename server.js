@@ -32,12 +32,15 @@ function getSheet(/** @type {string} */name) {
   return ret;
 }
 const getConfigSheet = ()=>{return getSheet("Config")};
-const getAssignmentsSheet = ()=>{return getSheet("Assignments")};
+const getPeopleSheet = ()=>{return getSheet("People")};
+const getPickupsSheet = ()=>{return getSheet("Pickups")};
+const getDeliveriesSheet = ()=>{return getSheet("Deliveries")};
+const getAssignmentsSheet = ()=>{return getSheet("AssignmentHistory")};
 function fetchMiscConfig() {
   console.log("fetchMiscConfig()")
   const configSheet = getConfigSheet();
-  const cslr = configSheet.getDataRange().getLastRow();
-  const rawMiscConfig = configSheet.getRangeList(["A3:A"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
+  const lr = configSheet.getDataRange().getLastRow();
+  const rawMiscConfig = configSheet.getRangeList(["A3:B"+lr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
   if (!rawMiscConfig) { throw new Error("No miscConfig found in Config sheet!"); }
   console.log("miscConfig pulled, processing...");
   const filtered = rawMiscConfig.filter(v=>(v[0] !== undefined) && v[0] != "");
@@ -45,95 +48,66 @@ function fetchMiscConfig() {
 }
 function fetchPeople() {
   console.log("fetchPeople()")
-  const configSheet = getConfigSheet();
-  const cslr = configSheet.getDataRange().getLastRow();
-  const aLLPeople = configSheet.getRangeList(["C3:D"+cslr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
-  if (!aLLPeople) { throw new Error("No people found in Config sheet!"); }
+  const peopleSheet = getPeopleSheet();
+  const lr = peopleSheet.getDataRange().getLastRow();
+  const aLLPeople = peopleSheet.getRangeList(["A3:B"+lr]).getRanges().shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
+  if (!aLLPeople) { throw new Error("No people found in People sheet!"); }
   console.log("people Pulled, processing...");
   return aLLPeople.map(v=>{return /** @type {Person} */({name:v[0]??"",email:v[1]??""})}).filter(v=>v.name!="");
 }
 function fetchPickups() {
   console.log("fetchPickups()")
-  const configSheet = getConfigSheet();
-  const cslr = configSheet.getDataRange().getLastRow();
-  const rawPsRanges = configSheet.getRangeList(["E3:G"+cslr,"H3:N"+cslr]).getRanges();
-  const rawPsNoWDs = rawPsRanges.shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
-  const rawPsWDs = rawPsRanges.shift()?.getValues().map(v=>v.map(x=>!!x));
-  if (!rawPsNoWDs || !rawPsWDs) { throw new Error("No pickups found in Config sheet!"); }
-  const rawPs = rawPsNoWDs?.map((v,i)=>rawPsWDs[i]!=undefined ? (/**@type {(string|boolean|undefined)[]}*/([])).concat(v).concat(rawPsWDs[i]):new Array(7).fill(false));
-  if (!rawPs) { throw new Error("No pickups found in Config sheet!"); }
+  const pickupSheet = getPickupsSheet();
+  const lr = pickupSheet.getDataRange().getLastRow();
+  const rawPsRanges = pickupSheet.getRangeList(["A3:J"+lr]).getRanges();
+  const rawPs = rawPsRanges[0].getRichTextValues().map(v=>v.map(x=>x?.getText()));
+  if (!rawPs) { throw new Error("No pickups found in Pickup sheet!"); }
   console.log("pickups pulled, processing...");
   return rawPs.map(row=>{
-    const [name, address, notes, S, M, T, W, H, F, Sat] = row;
-    return /** @type {Pickup} */({name, address, notes, days:[S,M,T,W,H,F,Sat]});
+    const [name, address, notes, S, M, T, W, H, F, Sat] = row.map(v=>v??"");
+    return /** @type {RawPickup} */({name, address, notes, assignees:[S,M,T,W,H,F,Sat]});
   }).filter(v=>v.name !== "");
 }
 function fetchDeliveries() {
   console.log("fetchDeliveries()")
-  const configSheet = getConfigSheet();
-  const cslr = configSheet.getDataRange().getLastRow();
-  const rawDsRanges = configSheet.getRangeList(["O3:Q"+cslr,"R3:X"+cslr]).getRanges();
-  const rawDsNoWDs = rawDsRanges.shift()?.getRichTextValues().map(v=>v.map(x=>x?.getText()));
-  const rawDsWDs = rawDsRanges.shift()?.getValues().map(v=>v.map(x=>!!x));
-  if (!rawDsNoWDs || !rawDsWDs) { throw new Error("No deliveries found in Config sheet!"); }
-  const rawDs = rawDsNoWDs?.map((v,i)=>rawDsWDs[i]!=undefined ? (/**@type {(string|boolean|undefined)[]}*/([])).concat(v).concat(rawDsWDs[i]):new Array(7).fill(false));
-  if (!rawDs) { throw new Error("No deliveries found in Config sheet!"); }
+  const deliverySheet = getDeliveriesSheet();
+  const lr = deliverySheet.getDataRange().getLastRow();
+  const rawPsRanges = deliverySheet.getRangeList(["A3:J"+lr]).getRanges();
+  const rawPs = rawPsRanges[0].getRichTextValues().map(v=>v.map(x=>x?.getText()));
+  if (!rawPs) { throw new Error("No deliveries found in Delivery sheet!"); }
   console.log("deliveries pulled, processing...");
-  return rawDs.map(row=>{
-    const [name, address, notes, S, M, T, W, H, F, Sat] = row;
-    return /** @type {Delivery} */({name, address, notes, days:[S,M,T,W,H,F,Sat]});
+  return rawPs.map(row=>{
+    const [name, address, notes, S, M, T, W, H, F, Sat] = row.map(v=>v??"");
+    return /** @type {RawDelivery} */({name, address, notes, assignees:[S,M,T,W,H,F,Sat]});
   }).filter(v=>v.name !== "");
 }
 function fetchRAs() {
   console.log("fetchRAs()")
   const assignmentSheet = getAssignmentsSheet();
-  const aslr = assignmentSheet.getDataRange().getLastRow();
-  const RARanges = assignmentSheet.getRangeList(["A3:E"+Math.min(1000,aslr),"B3:B"+Math.min(1000,aslr)]).getRanges();
+  const lr = assignmentSheet.getDataRange().getLastRow();
+  const RARanges = assignmentSheet.getRangeList(["A3:F"+Math.min(1000,lr),"B3:B"+Math.min(1000,lr)]).getRanges();
   if (!RARanges || RARanges.length < 2) { throw new Error("Bad Assignments sheet formatting!"); }
   console.log("assignments pulled, processing RAs...");
   const rawRAs = RARanges[0].getRichTextValues().map(v=>v.map(x=>x?.getText()));
-  const fdRAs = rawRAs.filter(v=>v[0]!="");//update for dates as well if changed
+  const fdRAs = rawRAs.filter(v=>v[0]==="true");//update for dates as well if changed
   const rawUpdRADs = RARanges[1].getValues();
-  const fdUpdRADs = rawUpdRADs.filter((v,i)=>rawRAs[i][0]!="");//update for normal as well if changed
+  const fdUpdRADs = rawUpdRADs.filter((v,i)=>rawRAs[i][0]==="true");//update for normal as well if changed
   const fdRADs = fdUpdRADs.map(v=>v.map(parseSheetDate));
   
-  return fdRAs.map((v,i)=>{
-    return /** @type {RawRecentAssignment} */({
-      assignment:{
-        name:v[0]??"", 
-        pickups:v[2]?.split(",")??[], 
-        deliveries:v[3]?.split(",")??[]
-      }, 
-      date:fdRADs[i][0], 
-      assignmentID:v[4]??"Rand:"+Math.random()
+  return fdRAs.map((row,i)=>{//v[0] is true for data /\
+    const date = fdRADs[i][0];
+    const pickups = row[3]?.split(",")??[];
+    const pickupAssignees = row[4]?.split(",")??[];
+    const deliveries = row[5]?.split(",")??[];
+    const deliveryAssignees = row[6]?.split(",")??[];
+    return /** @type {RawRecentAssignmentDay} */({ 
+      pickupAssignments:pickups.slice(0,Math.min(pickupAssignees.length,pickups.length))
+        .map((v,i)=>[v,pickupAssignees[i]]).filter(v=>v[0]!==""&&v[1]!==""),
+      deliveryAssignments:deliveries.slice(0,Math.min(deliveryAssignees.length,pickups.length))
+        .map((v,i)=>[v,deliveryAssignees[i]]).filter(v=>v[0]!==""&&v[1]!==""),
+      date
     });
-  }).filter(v=>v.assignment.name!="");
-}
-function fetchCAs() {
-  console.log("fetchCAs()")
-  const assignmentSheet = getAssignmentsSheet();
-  const aslr = assignmentSheet.getDataRange().getLastRow();
-  const CARange = assignmentSheet.getRangeList(["F3:Z"+Math.min(200,aslr)]).getRanges();
-  if (!CARange || CARange.length < 1) { throw new Error("Bad Assignments sheet formatting!"); }
-  const rawCAs = CARange[0].getRichTextValues().map(v=>v.map(x=>x?.getText())).filter(v=>v[0]!="");
-  /** @type {RawCurrentAssignmentDay[]} */
-  return weekdays.map((dayName,dayNum)=>{
-    const offset = 3*dayNum;
-    const assignments = rawCAs.map(row=>{
-      const subsection = row.slice(offset,offset + 3);
-      const [name, aPickups, aDeliveries] = subsection;
-      return /** @type {RawCurrentAssignment} */({
-        assignment:{
-          name:name ?? "", 
-          pickups:aPickups?.split(",")??[], 
-          deliveries:aDeliveries?.split(",")??[]
-        },
-        dayName, 
-        dayNum
-      });
-    }).filter(v=>v.assignment.name !== "");
-    return {assignments, dayName, dayNum};
-  });
+  }).filter(v=>v.pickupAssignments.length>0 || v.deliveryAssignments.length>0);
 }
 /** 
  * @returns {RawServerData}
@@ -145,9 +119,8 @@ function fetchInfo() {
   const pickups = fetchPickups();
   const deliveries = fetchDeliveries();
   const recentAssignments = fetchRAs();
-  const currentAssignments = fetchCAs();
   console.log("fetchInfo() done")
-  return {miscConfigKeys:miscConfig.keys, miscConfigValues:miscConfig.values, people, pickups, deliveries, recentAssignments, currentAssignments};
+  return {miscConfigKeys:miscConfig.keys, miscConfigValues:miscConfig.values, people, pickups, deliveries, recentAssignments};
 }
 /**
  * @param {string} filename
@@ -184,7 +157,7 @@ function makeAss() {
  *   deleted: {pickups: (Pickup|Delivery)[], deliveries: (Pickup|Delivery)[]},
  *   new: {pickups: (Pickup|Delivery)[], deliveries: (Pickup|Delivery)[]}
  * }} diff
- * @param {CurrentAssignmentDay[]} currentAssignments
+ * @param {[]} currentAssignments
  * @param {boolean} sendEmails
  */
 function save(diff, currentAssignments, sendEmails) {}
@@ -215,25 +188,6 @@ function sendMail() {
 function updateForms() {
   //todo
 
-}
-/**
- * @param {string | undefined} S
- * @param {string | undefined} M
- * @param {string | undefined} T
- * @param {string | undefined} W
- * @param {string | undefined} H
- * @param {string | undefined} F
- * @param {string | undefined} Sat
- * @returns {WeekBools}
- */
-function parseWeekdayFlags(S,M,T,W,H,F,Sat) {
-  const parse = (/** @type {string | undefined} */ value) => {
-    if (value === undefined) return false;
-    const normalized = value.trim().toLowerCase();
-    return normalized === "true" || normalized === "x" || normalized === "yes" ||
-      normalized === "y" || normalized === "1" || normalized === "✓";
-  };
-  return [parse(S),parse(M),parse(T),parse(W),parse(H),parse(F),parse(Sat)];
 }
 /**
  * @param {Date|number|string} v
