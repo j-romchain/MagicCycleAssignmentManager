@@ -1,15 +1,24 @@
 // @ts-check
 /// <reference path="./types.js" />
 console.log("load site.js.html start.");
-/** @param {ServerData} serverData */
-function init(serverData){
+function preDataInit(){
     const themeParam = new URLSearchParams(window.location.search).get("theme");
     if (themeParam === "dark" || themeParam === "light") {
         render.setTheme(themeParam);
     } else if (themeParam === "auto" || themeParam === null) {
         render.setTheme(null);
     }
-    
+    data.updateFromServer().then(withDataInit);
+}
+/** @param {ServerData} serverData */
+function withDataInit(serverData){
+    const [tl,l,t,m,p] = [render.topLeft, render.left, render.top, render.main,render.editPlaceDialog];
+    render.template.hidden=false; // any reason this is unhidden here and not with setLoading()???
+    tl.init();
+    l.init();
+    t.init();
+    m.init();
+    render.setLoading(false);
 }
 const consts = {
     // @ts-ignore
@@ -18,12 +27,12 @@ const consts = {
     weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     timeOffsetMS: new Date().getTimezoneOffset()*60*1000,
     dayMS: 24*60*60*1000,
-    /** @type {typeof import("./testData")} @satisfies {RawServerData} */
+    /** @type {RawServerData} */
     testData: (()=>{
         // @ts-ignore Populated synchronously by the false-GAS block in site.html.
         if (!testData){
             alert("Unable to load full test data.");
-            return {people:[],pickups:[],deliveries:[],recentAssignmentsByDate:[],currentAssignments:[]};
+            return {miscConfigKeys:[], miscConfigValues:[], people:[],pickups:[],deliveries:[],recentAssignments:[],currentAssignments:[]};
         }
         // @ts-ignore Populated synchronously by the false-GAS block in site.html.
         return testData;
@@ -73,38 +82,104 @@ function getElement(id,type) {
 }
 
 const data = {
+    setFromServer: ()=>{
+        render.serverDataElem.textContent = JSON.stringify(data.server, null, 2);
+        data.assignments = data.cloneAssignmentDays(data.server.currentAssignments);
+        data.pickups = data.server.pickups.slice();
+        data.pickupsByDay = consts.weekdays.map((d,i)=>data.server.pickups.filter(x=>x.days[i]));
+        data.deliveries = data.server.deliveries.slice();
+        data.deliveriesByDay = consts.weekdays.map((d,i)=>data.server.deliveries.filter(x=>x.days[i]));
+        data.addedPickups=[];
+        data.deletedPickups=[];
+        data.addedDeliveries=[];
+        data.deletedDeliveries=[];
+    },
     /** @type {ServerData} */
     // @ts-ignore
     server: consts.testData,
     /** @type {CurrentAssignmentDay[]} */
     assignments: [],
+    /** @readonly */
+    /** @type {Pickup[]} */
+    pickups:[],
+    /** @readonly */
+    /** @type {Pickup[][]} */
+    pickupsByDay:consts.weekdays.map(v=>[]),
     // deletes are processed before adds on server, so edits are just a delete and add,
     // and deleted unsaved additions/edits just get removed from the adds.
+    /** @readonly */
     /** @type {Pickup[]} */
     addedPickups: [],
+    /** @readonly */
     /** @type {string[]} */
     deletedPickups: [],
+    addPickup: (/** @type {Pickup} */pickup)=>{
+        if (data.pickups.some(v=>v.name===pickup.name)) throw new Error("Every pickup must have a different name. You tried to add 2 named '"+pickup.name+"'");
+        pickup.days.forEach((d,i)=>{if (d) {data.pickupsByDay[i].push(pickup)}});
+        data.addedPickups.push(pickup);
+        data.pickups.push(pickup);
+    },
+    // deletes are processed before adds on server, so edits are just a delete and add,
+    // and deleted unsaved additions/edits just get removed from the adds. (we make sure its in deleted exactly once still though).
+    deletePickup: (/** @type {string} */pickupName)=>{
+        const findin = [data.pickups, data.addedPickups,data.deletedPickups,...data.pickupsByDay];
+        const found = findin.map(v=>v.filter(x=>(typeof x === 'string'?x:x.name)===pickupName).length);
+        if (found[0]<1) throw new Error("No such pickup to delete.");
+        if (found[1]<1) console.log("Deleting non-added pickup:'"+pickupName+"'");
+        if (found[2]<1) console.log("Deleting non-edited pickup:'"+pickupName+"'");
+        if (found.slice(3).reduce((a,v)=>v+a,0)<1) console.warn("Deleting pickup with no weekday occurances:'"+pickupName+"'");
+        data.pickupsByDay=data.pickupsByDay.map(v=>v.filter(v=>v.name!==pickupName));
+        data.pickups=data.pickups.filter(v=>v.name!==pickupName);
+        data.addedPickups=data.addedPickups.filter(v=>v.name!==pickupName);
+        data.deletedPickups = data.deletedPickups.filter(v=>v!==pickupName).concat(pickupName);
+    },
+    /** @readonly */
+    /** @type {Delivery[]} */
+    deliveries:[],
+    /** @readonly */
+    /** @type {Delivery[][]} */
+    deliveriesByDay:consts.weekdays.map(v=>[]),
+    // deletes are processed before adds on server, so edits are just a delete and add,
+    // and deleted unsaved additions/edits just get removed from the adds.
+    /** @readonly */
     /** @type {Delivery[]} */
     addedDeliveries: [],
+    /** @readonly */
     /** @type {string[]} */
     deletedDeliveries: [],
-    getAllPickups: () => data.server.pickups.filter(v=>!data.deletedPickups.some(x=>x===v.name)).concat(data.addedPickups),
-    getDayPickups: (/** @type {number} */ day) => data.getAllPickups().filter(v=>v.days[day]),
-    getAllDeliveries: () => data.server.deliveries.filter(v=>!data.deletedDeliveries.some(x=>x===v.name)).concat(data.addedDeliveries),
-    getDayDeliveries: (/** @type {number} */ day) => data.getAllDeliveries().filter(v=>v.days[day]),
+    addDelivery: (/** @type {Delivery} */delivery)=>{
+        if (data.deliveries.some(v=>v.name===delivery.name)) throw new Error("Every delivery must have a different name. You tried to add 2 named '"+delivery.name+"'");
+        delivery.days.forEach((d,i)=>{if (d) {data.deliveriesByDay[i].push(delivery)}});
+        data.addedDeliveries.push(delivery);
+        data.deliveries.push(delivery);
+    },
+    // deletes are processed before adds on server, so edits are just a delete and add,
+    // and deleted unsaved additions/edits just get removed from the adds. (we make sure its in deleted exactly once still though).
+    deleteDelivery: (/** @type {string} */deliveryName)=>{
+        const findin = [data.deliveries, data.addedDeliveries,data.deletedDeliveries,...data.deliveriesByDay];
+        const found = findin.map(v=>v.filter(x=>(typeof x === 'string'?x:x.name)===deliveryName).length);
+        if (found[0]<1) throw new Error("No such delivery to delete.");
+        if (found[1]<1) console.log("Deleting non-added delivery:'"+deliveryName+"'");
+        if (found[2]<1) console.log("Deleting non-edited delivery:'"+deliveryName+"'");
+        if (found.slice(3).reduce((a,v)=>v+a,0)<1) console.warn("Deleting delivery with no weekday occurances:'"+deliveryName+"'");
+        data.deliveriesByDay=data.deliveriesByDay.map(v=>v.filter(v=>v.name!==deliveryName));
+        data.deliveries=data.deliveries.filter(v=>v.name!==deliveryName);
+        data.addedDeliveries=data.addedDeliveries.filter(v=>v.name!==deliveryName);
+        data.deletedDeliveries = data.deletedDeliveries.filter(v=>v!==deliveryName).concat(deliveryName);
+    },
     /**
-     * @param {RawServerData} data
+     * @param {RawServerData} raw
      * @returns {ServerData}
      */
-    normalizeServerData: (data)=>{
-        const miscConfig = new Map(data.miscConfigKeys.map((v,i)=>[v,data.miscConfigValues[i]]));
-        const pickupsByName = new Map(data.pickups.map(pickup => [pickup.name, pickup]));
-        const deliveriesByName = new Map(data.deliveries.map(delivery => [delivery.name, delivery]));
+    normalizeServerData: (raw)=>{
+        const miscConfig = new Map(raw.miscConfigKeys.map((v,i)=>[v,raw.miscConfigValues[i]]));
+        const pickupsByName = new Map(raw.pickups.map(pickup => [pickup.name, pickup]));
+        const deliveriesByName = new Map(raw.deliveries.map(delivery => [delivery.name, delivery]));
         const normalizeItem = (/** @type {string} */ item, /** @type {Map<string, Pickup> | Map<string,Delivery>} */ byName, /** @type {string} */ errorName) => {
             return byName.get(item) || errorName;
         }; 
         /** @type {CurrentAssignmentDay[]} */
-        const currentAssignments = data.currentAssignments.map(day => {
+        const currentAssignments = raw.currentAssignments.map(day => {
             return /** @type {CurrentAssignmentDay} */ ({
                 assignments:day.assignments.map(assignment => {
                     return /** @type {CurrentAssignment} */ ({
@@ -122,7 +197,7 @@ const data = {
             });
         });
         /** @type {RecentAssignment[]} */
-        const recentAssignmentsFixed = data.recentAssignments.map((v) => {
+        const recentAssignmentsFixed = raw.recentAssignments.map((v) => {
             return /** @type {RecentAssignment} */({
                 assignment: {
                     name: v.assignment.name,
@@ -140,9 +215,9 @@ const data = {
         },/** @type {[Date,RecentAssignment[]][]} */([]));
         return {
             miscConfig,
-            people:data.people,
-            pickups:data.pickups,
-            deliveries:data.deliveries,
+            people:raw.people,
+            pickups:raw.pickups,
+            deliveries:raw.deliveries,
             recentAssignmentsByDate,
             currentAssignments
         };
@@ -159,28 +234,20 @@ const data = {
     })),
     updateFromServer: async () => {
         try {
-            /** @type {RawServerData | (typeof import("./testData"))["default"]} @satisfies {RawServerData} */
-            const res = await runServer("fetchInfo");
+            /** @type {RawServerData} */
+            const rawServerData = await runServer("fetchInfo");
+            console.log("Raw Server data:", rawServerData);
             // @ts-ignore (assigning raw to supposed-to-be-normal
-            data.server = res;
-            const norm = data.normalizeServerData(res);
-            data.server = norm;
-            data.assignments = data.cloneAssignmentDays(norm.currentAssignments);
-            return norm;
+            data.server = rawServerData;
+            const serverData = data.normalizeServerData(rawServerData);
+            console.log("Normalized Server Data:", serverData);
+            data.server = serverData;
+            data.setFromServer();
+            return serverData;
         } catch (e) {
             setTimeout(()=>{window.location.reload();},5000);
             throw e;
         }
-    },
-    prepareSavePayload: () => {
-        const currentAssignments = data.cloneAssignmentDays(data.assignments);
-        const payload = {currentAssignments, deleted: {pickups: [], deliveries: []}, new: {pickups: [], deliveries: []}, exiting: false};
-        // @ts-ignore Payload is intentionally kept frontend-only until GAS accepts saves.
-        window.pendingAssignmentsPayload = payload;
-        document.dispatchEvent(new CustomEvent("assignments-save", {detail: payload}));
-        console.log("Assignments save payload:", payload);
-        if (render.left.saveStatus) render.left.saveStatus.textContent = "Payload prepared; GAS save is not configured.";
-        return payload;
     },
     getSelectedDay: ()=>{
         return consts.weekdays.indexOf(/** @type {Weekday} */(render.topLeft.weekdayFilter.value));
@@ -207,38 +274,6 @@ const data = {
             render.setLoading(false);
             return false;
         });
-    },
-    /**
-     * @param {"pickup"|"delivery"} type 
-     * @param {string} name 
-     * @param {string|undefined} personName 
-     */
-    moveItem: (type, name, personName)=>{
-        const dayNum = data.getSelectedDay();
-        const day = data.assignments[dayNum];
-        day.assignments.forEach(assignment => {
-            if (type === "pickup") assignment.assignment.pickups = assignment.assignment.pickups.filter(item => typeof item === "string" || item.name !== name);
-            else assignment.assignment.deliveries = assignment.assignment.deliveries.filter(item => typeof item === "string" || item.name !== name);
-        });
-        if (personName) {
-            let assignment = day.assignments.find(candidate => candidate.assignment.name === personName);
-            if (!assignment) {
-                assignment = {assignment:{name:personName, pickups:[], deliveries:[]}, dayName:day.dayName, dayNum};
-                day.assignments.push(assignment);
-            }
-            const item = canonicalItem(type, name);
-            if (item) {
-                if (type === "pickup" && assignment.assignment.pickups.every(candidate => typeof candidate === "string" || candidate.name !== name)) {
-                    assignment.assignment.pickups.push(/** @type {Pickup} */ (item));
-                }
-                if (type === "delivery" && assignment.assignment.deliveries.every(candidate => typeof candidate === "string" || candidate.name !== name)) {
-                    assignment.assignment.deliveries.push(/** @type {Delivery} */ (item));
-                }
-            }
-        }
-        day.assignments = day.assignments.filter(assignment => assignment.assignment.pickups.length > 0 || assignment.assignment.deliveries.length > 0);
-        render.top.renderUnassigned();
-        render.main.renderPeople();
     }
 }; 
 const render = {
@@ -534,28 +569,7 @@ const render = {
                     const days = /** @type {WeekBools} */ ([0,1,2,3,4,5,6].map(dayNum =>
                         checkedDays.includes(dayNum)));
 
-                    const sourceItems = type === "pickup" ? data.server.pickups : data.server.deliveries;
-                    if (mode === "edit") {
-                        const oldName = p.locationOriginalName.value;
-                        if (type === "pickup") {
-                            if (data.addedPickups.some(v=>v.name===oldName)) {
-                                data.addedPickups.splice(data.addedPickups.findIndex(v=>v.name===oldName),1);
-                            } else {
-                                data.deletedPickups.push(oldName);
-                            }
-                        } else {
-                            if (data.addedDeliveries.some(v=>v.name===oldName)) {
-                                data.addedDeliveries.splice(data.addedDeliveries.findIndex(v=>v.name===oldName),1 );
-                            } else {
-                                data.deletedDeliveries.push(oldName);
-                            }
-                        }
-                    }
-                    if (type === "pickup") {
-                        data.addedPickups.push({name, address:p.locationAddress.value, notes:p.locationNotes.value, days});
-                    } else {
-                        data. addedDeliveries.push({name, address:p.locationAddress.value, notes:p.locationNotes.value, days});
-                    }
+                    
                     p.locationDialog.close();
                     t.renderUnassigned();
             });
@@ -589,10 +603,6 @@ const render = {
             p.locationName.value = entry?.name || "";
             p.locationAddress.value = entry?.address || "";
 
-            const source = entry
-                ? (type === "pickup" ? data.server.pickups : data.server.deliveries)
-                    .find(item => item.name === entry.name)
-                : undefined;
             p.locationNotes.value = source?.notes || "";
             const days = source?.days || [false,false,false,false,false,false,false];
             document.querySelectorAll("[name='location-day']").forEach((checkbox, dayNum) => {
@@ -608,17 +618,5 @@ const render = {
         },
     }
 };
-//this handles value or promise.
-data.updateFromServer().then(() => {
-    console.log("Server data:", data.server);
-    render.serverDataElem.textContent = JSON.stringify(data.server, null, 2);
-    data.assignments = data.cloneAssignmentDays(data.server.currentAssignments);
-    const [tl,l,t,m,p] = [render.topLeft, render.left, render.top, render.main,render.editPlaceDialog];
-    render.template.hidden=false; // any reason this is a clone instead of the actual thing???
-    tl.init();
-    l.init();
-    t.init();
-    m.init();
-    render.setLoading(false);
-});
+preDataInit();
 console.log("load site.js.html finish.");
