@@ -14,7 +14,7 @@ const testData =/** @satisfies {RawServerData} */({
     {"name": "Roots Market Olney", "address": "16800 Georgia Ave Service Rd, Olney, MD 20832", "notes": "", "assignees": ["","","","","","",""]},
     {"name": "Farmers Market, Frederick City Market", "address": "622 N Market St, Frederick, MD 21701", "notes": "", "assignees": ["","","","","","",""]},
     {"name": "Maspanadas", "address": "601 Dover Rd Ste. 1-5, Rockville, MD 20850", "notes": "", "assignees": ["","","","","","",""]},
-    {"name": "House in the Woods Farm", "address": "2225 Park Mills Rd, Adamstown, MD 21710", "notes": "", "assignees": ["","","","","","",""]},
+    {"name": "House in the Woods Farm", "address": "2225 Park Mills Rd, Adamstown, MD 21710", "notes": "", "assignees": ["","Martina Gallagher","","","","",""]},
     {"name": "St. James Thrift Shop", "address": "234 S Main St, Mt Airy, MD 21771", "notes": "", "assignees": ["","","","","","",""]},
     {"name": "Clothing & Household Items - Private donation", "address": "(field to enter address)", "notes": "", "assignees": ["","","","","","",""]},
     {"name": "Food - Private donation", "address": "(field to enter address)", "notes": "", "assignees": ["","","","","","",""]},
@@ -23,7 +23,7 @@ const testData =/** @satisfies {RawServerData} */({
     {"name": "c", "address": "addc", "notes": "", "assignees": ["","","","","","Martina Gallagher",""]}
   ],
   "deliveries": [
-    {"name": "Families in Need", "address": "", "notes": "", "assignees": ["","","","","","",""]},
+    {"name": "Families in Need", "address": "", "notes": "", "assignees": ["","Martina Gallagher","","","","",""]},
     {"name": "Beyond Shelter ", "address": "7516 Hayward Rd., Frederick, MD", "notes": "", "assignees": ["","","","","","",""]},
     {"name": "Frederick Community Fridge", "address": "15 W. Church St., Frederick", "notes": "", "assignees": ["","","","","","",""]},
     {"name": "Judy Center Butterfly Ridge", "address": "601 Contender Way, Frederick, MD 21703", "notes": "", "assignees": ["","","","","","",""]},

@@ -6,7 +6,8 @@
       function handleError(message, source, lineno, colno, error) {
         if (window.stopLoadingAnimation) window.stopLoadingAnimation();
         console.error("Error loading page:", message, "at", source + ":" + lineno + ":" + colno);
-        document.body.innerHTML = "<h1>Error loading page</h1><p>" + message + "</p>";
+        document.body.childNodes.forEach(v=>v.hidden=true);
+        document.body.innerHTML = document.body.innerHTML+"<h1>Error loading page</h1><p>" + message + "</p>";
       };
       window.addEventListener('unhandledrejection', (event)=>{
         handleError(event.reason + "\n" + event.message, event.promise, "unknown", "unknown", "unknown");
@@ -116,7 +117,10 @@
         </header>
         <div class="workspace">
           <aside class="sidebar" aria-labelledby="history-heading">
-            <h2 id="history-heading">Recent Assignments</h2>
+            <div class="history-heading-row">
+              <h2 id="history-heading">Recent Assignments</h2>
+              <button id="recent-filter-button" class="recent-filter-button" type="button" aria-label="Show all recent assignments" title="Show all recent assignments">▼</button>
+            </div>
             <div id="recent-assignments"></div>
             <div id="save-status" class="sidebar-status" role="status" aria-live="polite"></div>
           </aside>
