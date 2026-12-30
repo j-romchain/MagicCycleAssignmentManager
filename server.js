@@ -15,10 +15,6 @@ function onLoad() {
   Menu.addItem("Save AssignmentHistory for Today Manually","saveRAs")
   Menu.addToUi();
 }
-function fromClient(funcName, args){
-  console.log(funcName,args);
-  return getJSON(funcName, ...JSON.parse(args));
-}
 /**
 * @param {string} funcName
 * @param  {...any} args
@@ -295,23 +291,21 @@ function saveInfo(deletedPickups, addedPickups, deletedDeliveries, addedDeliveri
   const assignmentsAppliedPickups = structuredClone(fetchPickups());
   compiledAssignments.pickups.forEach(([name,assignees])=>{
     const found = assignmentsAppliedPickups.find(v=>v.name===name);
-    const assigneesText = /** @type {RawAssignees} */(assignees.map(v=>v?.name??undefined));
     if (!found) {
-      console.warn("Could not find pickup to set assignees for:'"+name+"',\nassignees:'["+assigneesText.join("\n")+"]'");
+      console.warn("Could not find pickup to set assignees for:'"+name+"',\nassignees:'["+assignees.join("\n")+"]'");
       return;
     }
-    found.assignees = assigneesText;
+    found.assignees = assignees;
   })
   savePickups(assignmentsAppliedPickups);
   const assignmentsAppliedDeliveries = structuredClone(fetchDeliveries());
   compiledAssignments.deliveries.forEach(([name,assignees])=>{
     const found = assignmentsAppliedDeliveries.find(v=>v.name===name);
-    const assigneesText = /** @type {RawAssignees} */(assignees.map(v=>v?.name??undefined));
     if (!found) {
-      console.warn("Could not find delivery to set assignees for:'"+name+"',\nassignees:'["+assigneesText.join("\n")+"]'");
+      console.warn("Could not find delivery to set assignees for:'"+name+"',\nassignees:'["+assignees.join("\n")+"]'");
       return;
     }
-    found.assignees = assigneesText;
+    found.assignees = assignees;
   })
   saveDeliveries(assignmentsAppliedDeliveries);
   //TODO

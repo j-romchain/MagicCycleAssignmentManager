@@ -69,7 +69,7 @@ function runServer(funcName, ...args) {
     google.script.run
         .withSuccessHandler((/** @type {string} */ v)=>{console.log("resp", v);resolve(JSON.parse(v))})
         .withFailureHandler(reject)
-        .fromClient(funcName,JSON.stringify(args), new Date());
+        .getJSON(funcName,args);
     });
     prom.then(v=>console.log(v));
     prom.finally(()=>console.log("gas server response to: " + funcName));
@@ -418,8 +418,8 @@ const data = {
  */
 function compileAssignments() {
     return {
-        pickups: data.pickups.map(pickup=>/** @type {[string,Assignees]} */ ([pickup.name,pickup.assignees])),
-        deliveries: data.deliveries.map(delivery=>/** @type {[string,Assignees]} */ ([delivery.name,delivery.assignees]))
+        pickups: data.pickups.map(pickup=>/** @type {[string,RawAssignees]} */ ([pickup.name,pickup.assignees.map(v=>v?.name??"")])),
+        deliveries: data.deliveries.map(delivery=>/** @type {[string,RawAssignees]} */ ([delivery.name,delivery.assignees.map(v=>v?.name ?? "")]))
     };
 }
 

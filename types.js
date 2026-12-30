@@ -55,8 +55,8 @@
  */
 /** 
  * @typedef {Object} CompiledAssignments
- * @prop {[string,Assignees][]} pickups
- * @prop {[string,Assignees][]} deliveries
+ * @prop {[string,RawAssignees][]} pickups
+ * @prop {[string,RawAssignees][]} deliveries
  */
 /**
  * @typedef {Object} ServerData
