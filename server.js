@@ -21,7 +21,7 @@ function onLoad() {
 * @returns {string}
 */
 function getJSON(funcName, ...args) {
-  console.log("getJSON("+funcName+","+args+")");
+  console.log("getJSON("+funcName+","+args.map(v=>JSON.stringify(v)).join(",")+")");
   // @ts-ignore
   return JSON.stringify(globalThis[funcName](...args));
 }
