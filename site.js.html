@@ -369,7 +369,7 @@ const data = {
             data.setFromServer();
             return serverData;
         } catch (e) {
-            setTimeout(()=>{window.location.reload();},5000);
+            // setTimeout(()=>{window.location.reload();},5000);
             throw e;
         }
     },
@@ -401,7 +401,7 @@ const data = {
         .then(async ()=>{
             alert("Save successful, re syncing from server...");
             //success, still reload page if pulling fails, pull to update potential other person or manual changes.
-            await data.updateFromServer().catch(()=>window.location.reload());
+            await data.updateFromServer();//.catch(()=>window.location.reload());
             //change lists already cleared...
             render.setLoading(false);
             return true;
