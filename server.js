@@ -28,7 +28,7 @@ function getJSON(funcName, ...args) {
   return JSON.stringify(globalThis[funcName](...args));
 }
 /** @type {Map<string,GoogleAppsScript.Spreadsheet.Sheet | null>} */
-let sheetsSaved;
+let sheetsSaved = new Map();
 function getSheet(/** @type {string} */name) {
   const gsheet = SpreadsheetApp.getActiveSpreadsheet();
   const ret = sheetsSaved.get(name) ?? gsheet.getSheetByName(name);
