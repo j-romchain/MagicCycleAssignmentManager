@@ -53,6 +53,11 @@
  * @prop {Assignment} assignment
  * @prop {Date} date
  */
+/** 
+ * @typedef {Object} CompiledAssignments
+ * @prop {[string,Assignees][]} pickups
+ * @prop {[string,Assignees][]} deliveries
+ */
 /**
  * @typedef {Object} ServerData
  * @prop {Map<string,string>} miscConfig

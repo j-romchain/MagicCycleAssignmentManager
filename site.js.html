@@ -53,7 +53,7 @@ function runServer(funcName, ...args) {
         switch(funcName) {
             case "fetchInfo": 
                 return Promise.resolve(consts.testData);
-            case "save":
+            case "serverSave":
                 window.alert(JSON.stringify(args, null, 2));
                 return new Promise(resolve => resolve({saved:true, sentEmails:args[2] === true}));
             default: throw new Error(funcName + " on server has not been stubed for testing.");
@@ -64,7 +64,7 @@ function runServer(funcName, ...args) {
     google.script.run
         .withSuccessHandler((/** @type {string} */ v)=>resolve(JSON.parse(v)))
         .withFailureHandler(reject)
-        .getJSON(funcName,...args);
+        .getJSON(funcName,JSON.stringify(args));
     });
     prom.then(v=>console.log(v));
     prom.finally(()=>console.log("gas server response to: " + funcName));
@@ -392,7 +392,7 @@ const data = {
      */
     save: async (email) => {
         render.setLoading(true);
-        return await runServer("save", email, data.deletedPickups, data.addedPickups, data.deletedDeliveries, data.addedDeliveries, compileAssignments())
+        return await runServer("serverSave", email, data.deletedPickups, data.addedPickups, data.deletedDeliveries, data.addedDeliveries, compileAssignments())
         .then(async ()=>{
             alert("Save successful, re syncing from server...");
             //success, still reload page if pulling fails, pull to update potential other person or manual changes.
@@ -409,7 +409,7 @@ const data = {
     }
 }; 
 /**
- * @returns {{pickups:[string,Assignees][],deliveries:[string,Assignees][]}}
+ * @returns {CompiledAssignments}
  */
 function compileAssignments() {
     return {
