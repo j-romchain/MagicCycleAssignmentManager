@@ -12,6 +12,7 @@ function onLoad() {
   Menu.addItem("Check Assignments","checkAss");
   Menu.addItem("Send Emails", "sendMail");
   Menu.addItem("Update Forms Manual", "updateForms");
+  Menu.addItem("Save AssignmentHistory for Today Manually","saveRAs")
   Menu.addToUi();
 }
 function fromClient(funcName, args){
@@ -245,7 +246,7 @@ function fetchRAs() {
   }).filter(v=>v.pickupAssignments.length>0 || v.deliveryAssignments.length>0);
 }
 function saveRAs() {
-  console.log("fetchRAs()")
+  console.log("saveRAs()")
   const assignmentSheet = getAssignmentsSheet();
   const now = new Date();
   const weekday = now.getDay();
