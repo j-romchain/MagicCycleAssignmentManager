@@ -104,7 +104,8 @@ function savePeople(people) {
 function editPeople(newPeople,deletePeople) {
   console.log("editPeople()");
   const previousPeople = fetchPeople();
-  let replacementPeople = structuredClone(previousPeople);
+  /** @type {typeof previousPeople} */
+  let replacementPeople = JSON.parse(JSON.stringify(previousPeople));
   deletePeople.forEach(del=>{
     replacementPeople.filter(v=>v.name!==del);
   });
@@ -148,7 +149,8 @@ function savePickups(pickups) {
 function editPickups(newPickups,deletePickups) {
   console.log("editPickups()");
   const previousPickups = fetchPickups();
-  let replacementPickups = structuredClone(previousPickups);
+  /** @type {typeof previousPickups} */
+  let replacementPickups = JSON.parse(JSON.stringify(previousPickups));
   deletePickups.forEach(del=>{
     replacementPickups.filter(v=>v.name!==del);
   });
@@ -199,7 +201,8 @@ function saveDeliveries(deliveries) {
 function editDeliveries(newDeliveries,deleteDeliveries) {
   console.log("editDeliveries()");
   const previousDeliveries = fetchDeliveries();
-  let replacementDeliveries = structuredClone(previousDeliveries);
+  /** @type {typeof previousDeliveries} */
+  let replacementDeliveries = JSON.parse(JSON.stringify(previousDeliveries));
   deleteDeliveries.forEach(del=>{
     replacementDeliveries.filter(v=>v.name!==del);
   });
@@ -288,7 +291,8 @@ function saveInfo(deletedPickups, addedPickups, deletedDeliveries, addedDeliveri
   console.log("saveInfo()");
   editPickups(addedPickups,deletedPickups);
   editDeliveries(addedDeliveries,deletedDeliveries);
-  const assignmentsAppliedPickups = structuredClone(fetchPickups());
+  /** @type {ReturnType<fetchPickups>} */
+  const assignmentsAppliedPickups = JSON.parse(JSON.stringify(fetchPickups()));
   compiledAssignments.pickups.forEach(([name,assignees])=>{
     const found = assignmentsAppliedPickups.find(v=>v.name===name);
     if (!found) {
@@ -298,7 +302,8 @@ function saveInfo(deletedPickups, addedPickups, deletedDeliveries, addedDeliveri
     found.assignees = assignees;
   })
   savePickups(assignmentsAppliedPickups);
-  const assignmentsAppliedDeliveries = structuredClone(fetchDeliveries());
+  /** @type {ReturnType<fetchDeliveries>} */
+  const assignmentsAppliedDeliveries = JSON.parse(JSON.stringify(fetchDeliveries()));
   compiledAssignments.deliveries.forEach(([name,assignees])=>{
     const found = assignmentsAppliedDeliveries.find(v=>v.name===name);
     if (!found) {
