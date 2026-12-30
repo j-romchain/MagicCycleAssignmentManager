@@ -93,7 +93,7 @@ function savePeople(people) {
   peopleSheet.insertRows(Math.max(people.length-peopleSheet.getMaxRows(),0));
   const aLLPeople = peopleSheet.getRangeList(["A3:B"+lr,"A3:B"+(people.length+2)]).getRanges();
   if (!aLLPeople || aLLPeople.length<2) { throw new Error("Broken People sheet!"); }
-  aLLPeople[0].clear();
+  aLLPeople[0].clearContent();
   const newData = people.map((person)=>{return [person.name,person.email];});
   aLLPeople[1].setValues(newData);
   SpreadsheetApp.flush();
@@ -135,7 +135,7 @@ function savePickups(pickups) {
   const lr = pickupSheet.getDataRange().getLastRow();
   const rawPsRanges = pickupSheet.getRangeList(["A3:J"+lr,"A3:J"+(pickups.length+2)]).getRanges();
   if (!rawPsRanges || rawPsRanges.length<2) { throw new Error("Broken Pickup sheet!"); }
-  rawPsRanges[0].clear();
+  rawPsRanges[0].clearContent();
   const newData = pickups.map(p=>[
     p.name, p.address, p.notes,
     ...p.assignees.map(v=>(typeof v === 'string' ? v:v?.name)??undefined)
@@ -187,7 +187,7 @@ function saveDeliveries(deliveries) {
   const lr = deliveriesheet.getDataRange().getLastRow();
   const rawPsRanges = deliveriesheet.getRangeList(["A3:J"+lr,"A3:J"+(deliveries.length+2)]).getRanges();
   if (!rawPsRanges || rawPsRanges.length<2) { throw new Error("Broken Delivery sheet!"); }
-  rawPsRanges[0].clear();
+  rawPsRanges[0].clearContent();
   const newData = deliveries.map(p=>[
     p.name, p.address, p.notes,
     ...p.assignees.map(v=>(typeof v === 'string' ? v:v?.name)??undefined)
@@ -391,11 +391,11 @@ function clearAss() {
   const pickupSheet = getPickupsSheet();
   const plr = pickupSheet.getDataRange().getLastRow();
   const rawPsRanges = pickupSheet.getRangeList([rangeStart+plr]).getRanges();
-  rawPsRanges[0].clear();
+  rawPsRanges[0].clearContent();
   const deliverySheet = getDeliveriesSheet();
   const dlr = deliverySheet.getDataRange().getLastRow();
   const rawDsRanges = deliverySheet.getRangeList([rangeStart+dlr]).getRanges();
-  rawDsRanges[0].clear();
+  rawDsRanges[0].clearContent();
   UI.alert(day+" Assignments cleared.");
 }
 function checkAss() {
