@@ -107,6 +107,12 @@ class DragEngine {
 
         /** @type {DragWrapper<T>[]} */
         this.values = [];
+
+        /** @type {(()=>void)[]} */
+        this.onGlobalDragStart=[];
+
+        /** @type {(()=>void)[]} */
+        this.onGlobalDragEnd=[];
     }
 
     /**
@@ -138,10 +144,12 @@ class DragEngine {
         chip.addEventListener("dragstart", event => {
             event.dataTransfer?.setData("text/"+this.engineID, this.engineID+"-"+ID);
             chip.classList.add("dragging");
+            this.onGlobalDragStart.forEach(v=>{try {v} catch{}});
         });
 
         chip.addEventListener("dragend", () => {
             chip.classList.remove("dragging");
+            this.onGlobalDragEnd.forEach(v=>{try {v} catch{}});
         });
         this.values.push({
             draggedObject:item,
@@ -547,6 +555,11 @@ const render = {
             t.addDeliveryButton.addEventListener("click", event => {
                 p.openLocationDialog("delivery", "add");
             });
+            t.hideEditDeleteZones();
+            r.dragPickup.onGlobalDragStart.push(t.showEditDeleteZones);
+            r.dragPickup.onGlobalDragEnd.push(t.hideEditDeleteZones);
+            r.dragDelivery.onGlobalDragStart.push(t.showEditDeleteZones);
+            r.dragDelivery.onGlobalDragEnd.push(t.hideEditDeleteZones);
             t.renderUnassigned();
         },
         pickupPool: getElement("unassigned-pickups", HTMLDivElement),
@@ -580,26 +593,19 @@ const render = {
             const selectedDay = data.getSelectedDay();
             const unassignedPickups = data.pickups.filter(pickup => pickup.assignees[selectedDay]===null);
             const unassignedDeliveries = data.deliveries.filter(delivery => delivery.assignees[selectedDay]===null);
-            t.hideEditDeleteZones();
+
+            unassignedPickups.forEach(v=>{
+                t.pickupPool.appendChild(r.dragPickup.makeChip(v,v.name,v.notes+v.address));
+            });
+            unassignedDeliveries.forEach(v=>{
+                t.deliveryPool.appendChild(r.dragDelivery.makeChip(v,v.name,v.notes+v.address));
+            });
             
             //clear items
             [t.pickupPool, t.deliveryPool].forEach(pool => {
                 Array.from(pool.children).forEach(child => {
                     if (!child.classList.contains("pool-header")) child.remove();
                 });
-            });
-
-            unassignedPickups.forEach(v=>{
-                const chip = r.dragPickup.makeChip(v,v.name,v.notes+v.address);
-                chip.addEventListener("dragstart", t.showEditDeleteZones);
-                chip.addEventListener("dragend", t.hideEditDeleteZones);
-                t.pickupPool.appendChild(chip);
-            });
-            unassignedDeliveries.forEach(v=>{
-                const chip = r.dragDelivery.makeChip(v,v.name,v.notes+v.address);
-                chip.addEventListener("dragstart", t.showEditDeleteZones);
-                chip.addEventListener("dragend", t.hideEditDeleteZones);
-                t.deliveryPool.appendChild(chip);
             });
 
             t.pickupCount.textContent = String(unassignedPickups.length);
