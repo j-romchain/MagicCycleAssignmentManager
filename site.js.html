@@ -67,9 +67,9 @@ function runServer(funcName, ...args) {
     const prom = new Promise((resolve, reject) => {
     /** @ts-ignore */
     google.script.run
-        .withSuccessHandler((/** @type {string} */ v)=>resolve(JSON.parse(v)))
+        .withSuccessHandler((/** @type {string} */ v)=>{console.log("resp", v);resolve(JSON.parse(v))})
         .withFailureHandler(reject)
-        .fromClient(funcName,JSON.stringify(args));
+        .fromClient(funcName,JSON.stringify(args), new Date());
     });
     prom.then(v=>console.log(v));
     prom.finally(()=>console.log("gas server response to: " + funcName));
