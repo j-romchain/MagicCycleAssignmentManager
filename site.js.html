@@ -33,7 +33,7 @@ const consts = {
     testData: (()=>{
         // @ts-ignore Populated synchronously by the false-GAS block in site.html.
         if (!testData){
-            alert("Unable to load full test data.");
+            console.warn("Unable to load full test data.");
             return {miscConfigKeys:[], miscConfigValues:[], people:[],pickups:[],deliveries:[],recentAssignments:[],currentAssignments:[]};
         }
         // @ts-ignore Populated synchronously by the false-GAS block in site.html.
