@@ -259,7 +259,7 @@ function saveRAs() {
     deliveryAssignments: deliveries.map(/** @type {(v:RawDelivery)=>([string,string]|null)} */(v=>!!v.assignees[weekday] ? [v.name,v.assignees[weekday]]:null)).filter(v=>!!v)
   };
   assignmentSheet.insertRowsAfter(2,1);
-  assignmentSheet.getRange(3,0,1,4).setValues([
+  assignmentSheet.getRange(3,1,1,4).setValues([
     [assignments.date,
     assignments.pickupAssignments.map(v=>v[0]).join(","),
     assignments.pickupAssignments.map(v=>v[1]).join(","),
