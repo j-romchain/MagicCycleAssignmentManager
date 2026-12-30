@@ -32,8 +32,13 @@ const consts = {
     /** @type {RawServerData} */
     testData: (()=>{
         // @ts-ignore Populated synchronously by the false-GAS block in site.html.
-        if (!testData){
-            console.warn("Unable to load full test data.");
+        if (typeof testData === "undefined" || !testData){
+            // @ts-ignore Populated synchronously by the false-GAS block in site.html.
+            if (typeof testData === "undefined") {
+                console.log("Unable to load full test data.");
+            } else {
+                alert("Unable to load full test data.");
+            }
             return {miscConfigKeys:[], miscConfigValues:[], people:[],pickups:[],deliveries:[],recentAssignments:[],currentAssignments:[]};
         }
         // @ts-ignore Populated synchronously by the false-GAS block in site.html.
