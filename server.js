@@ -17,6 +17,7 @@ function onLoad() {
 }
 function fromClient(funcName, args){
   console.log(funcName,args);
+  return getJSON(funcName, ...JSON.parse(args));
 }
 /**
 * @param {string} funcName
