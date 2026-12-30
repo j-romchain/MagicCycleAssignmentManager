@@ -91,7 +91,7 @@ function savePeople(people) {
   const peopleSheet = getPeopleSheet();
   const lr = peopleSheet.getDataRange().getLastRow();
   peopleSheet.insertRows(Math.max(people.length-peopleSheet.getMaxRows(),0));
-  const aLLPeople = peopleSheet.getRangeList(["A3:B"+lr,"A3:B"+people.length]).getRanges();
+  const aLLPeople = peopleSheet.getRangeList(["A3:B"+lr,"A3:B"+(people.length+3)]).getRanges();
   if (!aLLPeople || aLLPeople.length<2) { throw new Error("Broken People sheet!"); }
   aLLPeople[0].clear();
   const newData = people.map((person)=>{return [person.name,person.email];});
@@ -133,7 +133,7 @@ function savePickups(pickups) {
   console.log("savePickups()")
   const pickupSheet = getPickupsSheet();
   const lr = pickupSheet.getDataRange().getLastRow();
-  const rawPsRanges = pickupSheet.getRangeList(["A3:J"+lr,"A3:J"+pickups.length]).getRanges();
+  const rawPsRanges = pickupSheet.getRangeList(["A3:J"+lr,"A3:J"+(pickups.length+3)]).getRanges();
   if (!rawPsRanges || rawPsRanges.length<2) { throw new Error("Broken Pickup sheet!"); }
   rawPsRanges[0].clear();
   const newData = pickups.map(p=>[
@@ -185,7 +185,7 @@ function saveDeliveries(deliveries) {
   console.log("saveDeliveries()")
   const deliveriesheet = getDeliveriesSheet();
   const lr = deliveriesheet.getDataRange().getLastRow();
-  const rawPsRanges = deliveriesheet.getRangeList(["A3:J"+lr,"A3:J"+deliveries.length]).getRanges();
+  const rawPsRanges = deliveriesheet.getRangeList(["A3:J"+lr,"A3:J"+(deliveries.length+3)]).getRanges();
   if (!rawPsRanges || rawPsRanges.length<2) { throw new Error("Broken Delivery sheet!"); }
   rawPsRanges[0].clear();
   const newData = deliveries.map(p=>[
