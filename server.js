@@ -16,7 +16,7 @@ function onLoad() {
   Menu.addToUi();
 }
 function fromClient(funcName, args){
-  console.log(args);
+  console.log(funcName,args);
 }
 /**
 * @param {string} funcName
