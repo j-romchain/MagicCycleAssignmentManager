@@ -405,23 +405,29 @@ const data = {
      */
     save: async (email) => {
         render.setLoading(true);
-        return await runServer("serverSave", email, data.deletedPickups, data.addedPickups, data.deletedDeliveries, data.addedDeliveries, compileAssignments())
-        .then(async ()=>{
-            alert("Save successful, re syncing from server...");
-            //success, still reload page if pulling fails, pull to update potential other person or manual changes.
-            await data.updateFromServer();//.catch(()=>window.location.reload());
-            //change lists already cleared...
-            render.top.renderUnassigned();
-            render.main.renderPeople();
-            render.left.renderRecentAssignments();
-            render.setLoading(false);
-            return true;
-        },(e)=>{
-            console.warn(e);
-            alert("Save unsuccessful, error:\n"+e.message);
-            render.setLoading(false);
-            return false;
-        });
+        return await runServer(
+                "serverSave", email, 
+                data.deletedPickups, data.addedPickups.map(v=>
+                    /** @type {RawPickup} */({...v, assignees:v.assignees.map(x=>x?.name ?? "")})),
+                data.deletedDeliveries, data.addedDeliveries.map(v=>
+                    /** @type {RawDelivery} */({...v, assignees:v.assignees.map(x=>x?.name ?? "")})),
+                compileAssignments()
+            ).then(async ()=>{
+                alert("Save successful, re syncing from server...");
+                //success, still reload page if pulling fails, pull to update potential other person or manual changes.
+                await data.updateFromServer();//.catch(()=>window.location.reload());
+                //change lists already cleared...
+                render.top.renderUnassigned();
+                render.main.renderPeople();
+                render.left.renderRecentAssignments();
+                render.setLoading(false);
+                return true;
+            },(e)=>{
+                console.warn(e);
+                alert("Save unsuccessful, error:\n"+e.message);
+                render.setLoading(false);
+                return false;
+            });
     }
 }; 
 /**
