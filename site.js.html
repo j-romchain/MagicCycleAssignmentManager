@@ -20,7 +20,7 @@ function withDataInit(serverData){
     m.init();
     p.init();
     render.setLoading(false);
-    debugger;
+    // debugger;
 }
 const consts = {
     // @ts-ignore
@@ -144,12 +144,12 @@ class DragEngine {
         chip.addEventListener("dragstart", event => {
             event.dataTransfer?.setData("text/"+this.engineID, this.engineID+"-"+ID);
             chip.classList.add("dragging");
-            this.onGlobalDragStart.forEach(v=>{try {v} catch{}});
+            this.onGlobalDragStart.forEach(v=>{try {v()} catch{}});
         });
 
         chip.addEventListener("dragend", () => {
             chip.classList.remove("dragging");
-            this.onGlobalDragEnd.forEach(v=>{try {v} catch{}});
+            this.onGlobalDragEnd.forEach(v=>{try {v()} catch{}});
         });
         this.values.push({
             draggedObject:item,
@@ -411,6 +411,9 @@ const data = {
             //success, still reload page if pulling fails, pull to update potential other person or manual changes.
             await data.updateFromServer();//.catch(()=>window.location.reload());
             //change lists already cleared...
+            render.top.renderUnassigned();
+            render.main.renderPeople();
+            render.left.renderRecentAssignments();
             render.setLoading(false);
             return true;
         },(e)=>{
@@ -594,18 +597,18 @@ const render = {
             const unassignedPickups = data.pickups.filter(pickup => pickup.assignees[selectedDay]===null);
             const unassignedDeliveries = data.deliveries.filter(delivery => delivery.assignees[selectedDay]===null);
 
-            unassignedPickups.forEach(v=>{
-                t.pickupPool.appendChild(r.dragPickup.makeChip(v,v.name,v.notes+v.address));
-            });
-            unassignedDeliveries.forEach(v=>{
-                t.deliveryPool.appendChild(r.dragDelivery.makeChip(v,v.name,v.notes+v.address));
-            });
-            
             //clear items
             [t.pickupPool, t.deliveryPool].forEach(pool => {
                 Array.from(pool.children).forEach(child => {
                     if (!child.classList.contains("pool-header")) child.remove();
                 });
+            });
+
+            unassignedPickups.forEach(v=>{
+                t.pickupPool.appendChild(r.dragPickup.makeChip(v,v.name,v.notes+v.address));
+            });
+            unassignedDeliveries.forEach(v=>{
+                t.deliveryPool.appendChild(r.dragDelivery.makeChip(v,v.name,v.notes+v.address));
             });
 
             t.pickupCount.textContent = String(unassignedPickups.length);
@@ -825,7 +828,7 @@ const render = {
             const personBox = getElement(name.replaceAll(" ","_SPACE___"),HTMLDetailsElement);
             const bigDropZones = [...personBox.querySelectorAll(".drop-zone").values()];
             const smallDropZones = [...personBox.querySelectorAll(".compact-drop-zone").values()];
-            debugger;
+            
             const pickupZones = bigDropZones.filter(v=>v.classList.contains("pickupZone") && v instanceof HTMLDivElement);
             if (pickupZones.length > 1 || pickupZones.length < 1) throw new Error((pickupZones.length > 1 ? "More":"Less")+" than 1 pickupZone on a person card.");
             const pickupZone = pickupZones[0];
